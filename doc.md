@@ -101,6 +101,7 @@
 - [ ] different textures when maintenance is needed (?)
 - [ ] texture atlas
 - [ ] more machines
+- [ ] abstraction over raylib (?)
 
 ### done?:
 

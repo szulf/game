@@ -13,67 +13,80 @@
 // NOTE: possibly im doing way too many iterations over the whole data set
 // so if ever performance becomes an issue i could look at that
 
-namespace ui {
+namespace ui
+{
 
-enum LayoutDirection {
+enum LayoutDirection
+{
   LAYOUT_DIRECTION_HORIZONTAL,
   LAYOUT_DIRECTION_VERTICAL,
   LAYOUT_DIRECTION_STACK,
 };
 
-enum SizingType {
+enum SizingType
+{
   SIZING_FIT,
   SIZING_FILL,
   SIZING_FIXED,
 };
 
-struct SizingAxis {
+struct SizingAxis
+{
   SizingType type{};
   u16 fixed_px{};
 };
 
-inline SizingAxis sizing_fit() {
+inline SizingAxis sizing_fit()
+{
   return {.type = SIZING_FIT};
 }
 
-inline SizingAxis sizing_fill() {
+inline SizingAxis sizing_fill()
+{
   return {.type = SIZING_FILL};
 }
 
-inline SizingAxis sizing_fixed(u16 px) {
+inline SizingAxis sizing_fixed(u16 px)
+{
   return {.type = SIZING_FIXED, .fixed_px = px};
 }
 
-struct Sizing {
+struct Sizing
+{
   SizingAxis width{};
   SizingAxis height{};
 };
 
-struct Padding {
+struct Padding
+{
   u16 top{};
   u16 down{};
   u16 left{};
   u16 right{};
 };
 
-inline Padding padding_all(u16 value) {
+inline Padding padding_all(u16 value)
+{
   return {value, value, value, value};
 }
 
-enum ChildAlignmentAxis {
+enum ChildAlignmentAxis
+{
   CHILD_ALIGNMENT_START,
   CHILD_ALIGNMENT_CENTER,
   CHILD_ALIGNMENT_END,
 };
 
-struct ChildAlignment {
+struct ChildAlignment
+{
   ChildAlignmentAxis x{};
   ChildAlignmentAxis y{};
 };
 
 #define SCROLL_SENSITIVITY 50
 
-struct ElementConfigNormal {
+struct ElementConfigNormal
+{
   LayoutDirection layout_direction{};
   Sizing sizing{};
   Padding padding{};
@@ -90,7 +103,8 @@ struct ElementConfigNormal {
   i32* scroll_value{};
 };
 
-enum ElementType {
+enum ElementType
+{
   ELEMENT_NORMAL,
   ELEMENT_TEXT,
 };
@@ -98,7 +112,8 @@ enum ElementType {
 // TODO: remove this?
 static constexpr f32 TEXT_SPACING = 2;
 
-struct ElementConfigText {
+struct ElementConfigText
+{
   std::string text{};
   f32 size{};
   Color color{};
@@ -106,16 +121,19 @@ struct ElementConfigText {
 
 using ElementConfig = std::variant<ElementConfigNormal, ElementConfigText>;
 
-inline ElementConfigNormal* config_normal(ElementConfig& config) {
+inline ElementConfigNormal* config_normal(ElementConfig& config)
+{
   return std::get_if<ElementConfigNormal>(&config);
 }
 
 template <typename T>
-inline bool is(const ElementConfig& config) {
+inline bool is(const ElementConfig& config)
+{
   return std::holds_alternative<T>(config);
 }
 
-struct StateOptions {
+struct StateOptions
+{
   bool* clicked{};
   bool* hovered{};
 };
@@ -124,7 +142,8 @@ using ElementIdx = u32;
 using Id         = const char*;
 using IdInternal = u32;
 
-struct Element {
+struct Element
+{
   IdInternal id{};
   ElementIdx parent{};
   // NOTE: if idx == 0 then there is no child
@@ -137,7 +156,8 @@ struct Element {
   Rectangle clip_rectangle{};
 };
 
-struct QuadCommand {
+struct QuadCommand
+{
   vec2 pos{};
   vec2 dims{};
   f32 corner_radius{};
@@ -145,7 +165,8 @@ struct QuadCommand {
   std::optional<Rectangle> clip_rectangle{};
 };
 
-struct TextureCommand {
+struct TextureCommand
+{
   vec2 pos{};
   vec2 dims{};
   const Texture2D* texture{};
@@ -154,7 +175,8 @@ struct TextureCommand {
   std::optional<Rectangle> clip_rectangle{};
 };
 
-struct TextCommand {
+struct TextCommand
+{
   vec2 pos{};
   std::string string{};
   f32 size{};
@@ -163,9 +185,11 @@ struct TextCommand {
 
 using Command = std::variant<QuadCommand, TextureCommand, TextCommand>;
 
-struct System {
+struct System
+{
   std::vector<Command> cmds{};
-  struct LastFrameData {
+  struct LastFrameData
+  {
     std::unordered_map<IdInternal, ElementIdx> id_map{};
     std::vector<Element> elements{};
   };
@@ -175,7 +199,8 @@ struct System {
 // NOTE: needs to be called once every frame, before the first begin_layout
 void system_update(System& system);
 
-struct Layout {
+struct Layout
+{
   IdInternal id{};
   System* system{};
   const Input* input{};
@@ -190,14 +215,16 @@ struct Layout {
   ElementIdx _active_parent{};
 };
 
-enum Axis {
+enum Axis
+{
   AXIS_X,
   AXIS_Y,
 };
 
 static constexpr Id AUTO_ID = nullptr;
 
-struct ElementSpec {
+struct ElementSpec
+{
   ElementConfigNormal config{};
   StateOptions state_options{};
   Id id = AUTO_ID;
@@ -223,9 +250,11 @@ Layout layout_begin(
 );
 void layout_end(Layout& layout);
 
-struct Scope {
+struct Scope
+{
   template <typename F>
-  Scope(Layout& _layout, F&& spec) : layout{_layout} {
+  Scope(Layout& _layout, F&& spec) : layout{_layout}
+  {
     ElementSpec element_spec = spec();
     element_resolve_state(layout, element_spec.id, element_spec.state_options);
 
@@ -233,7 +262,8 @@ struct Scope {
     element_begin(layout, element_spec.id, element_spec.config);
   }
 
-  inline ~Scope() {
+  inline ~Scope()
+  {
     element_end(layout);
   }
 
@@ -247,7 +277,8 @@ struct Scope {
   if (                                                                                             \
     ::ui::Scope UI_CAT(ui_s_, __COUNTER__){                                                        \
       (layout),                                                                                    \
-      [&]() -> ::ui::ElementSpec {                                                                 \
+      [&]() -> ::ui::ElementSpec                                                                   \
+      {                                                                                            \
         return {__VA_ARGS__};                                                                      \
       }                                                                                            \
     };                                                                                             \

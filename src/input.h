@@ -2,7 +2,8 @@
 #include "core.h"
 #include "math.h"
 
-enum GKey {
+enum GKey
+{
   GKEY_A,
   GKEY_B,
   GKEY_C,
@@ -59,16 +60,19 @@ enum GKey {
   GKEY_COUNT,
 };
 
-struct KeyState {
+struct KeyState
+{
   u32 transition_count{};
   bool down{};
 
-  inline bool pressed() const {
+  inline bool pressed() const
+  {
     return down && transition_count != 0;
   }
 };
 
-struct Input {
+struct Input
+{
   std::array<KeyState, GKEY_COUNT> keys{};
 
   vec2 mouse_pos{};
@@ -81,7 +85,8 @@ void gather_input(Input& input);
 void accumulate_input(Input& to, const Input& from);
 void clear(Input& input);
 
-enum Action {
+enum Action
+{
   ACTION_MOVE_UP,
   ACTION_MOVE_LEFT,
   ACTION_MOVE_DOWN,
@@ -99,7 +104,8 @@ enum Action {
   ACTION_COUNT,
 };
 
-static constexpr std::array<GKey, ACTION_COUNT> KEYMAP = []() {
+static constexpr std::array<GKey, ACTION_COUNT> KEYMAP = []()
+{
   std::array<GKey, ACTION_COUNT> map{};
   map[ACTION_MOVE_UP]    = GKEY_W;
   map[ACTION_MOVE_LEFT]  = GKEY_A;
@@ -117,7 +123,8 @@ static constexpr std::array<GKey, ACTION_COUNT> KEYMAP = []() {
   return map;
 }();
 
-inline const KeyState& action_state(const Input& input, Action action) {
+inline const KeyState& action_state(const Input& input, Action action)
+{
   return input.keys[KEYMAP[action]];
 }
 

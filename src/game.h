@@ -13,13 +13,15 @@
 // if i serialized them with one and then i change it to something else,
 // the old one will still remain
 
-struct FrameData {
+struct FrameData
+{
   ItemSlotIdx hovered_slot{};
   vec2 window_dims{};
   vec2 mouse_world_pos{};
 };
 
-enum Mode {
+enum Mode
+{
   MODE_GAME,
   MODE_EDITOR,
 };
@@ -27,7 +29,8 @@ enum Mode {
 static constexpr std::string_view DEFAULT_MAP_FILEPATH       = "default_map.json";
 static constexpr std::string_view SERIALIZATION_MAP_FILEPATH = "save_file.json";
 
-struct State {
+struct State
+{
   static constexpr u32 SERIALIZATION_VERSION = 1;
   Mode mode{};
   Camera2D camera{};

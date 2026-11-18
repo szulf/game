@@ -2,8 +2,10 @@
 
 #include "utils.h"
 
-i32 gkey_to_raylib_key(GKey key) {
-  switch (key) {
+i32 gkey_to_raylib_key(GKey key)
+{
+  switch (key)
+  {
     case GKEY_A:
       return KEY_A;
     case GKEY_B:
@@ -117,48 +119,58 @@ i32 gkey_to_raylib_key(GKey key) {
   ASSERT(false, "invalid key: %d", i32(key));
 }
 
-KeyState get_key_state(GKey key) {
+KeyState get_key_state(GKey key)
+{
   auto raylib_key = gkey_to_raylib_key(key);
   KeyState state{};
   state.down = IsKeyDown(raylib_key);
-  if (IsKeyPressed(raylib_key)) {
+  if (IsKeyPressed(raylib_key))
+  {
     state.transition_count += 1;
   }
-  if (IsKeyReleased(raylib_key)) {
+  if (IsKeyReleased(raylib_key))
+  {
     state.transition_count += 1;
   }
   return state;
 }
 
-void gather_input(Input& input) {
+void gather_input(Input& input)
+{
   clear(input);
 
   input.mouse_pos    = vec2_from_raylib(GetMousePosition());
   input.mouse_scroll = GetMouseWheelMove();
 
   input.lmb.down = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
-  if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+  if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+  {
     input.lmb.transition_count += 1;
   }
-  if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+  if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
+  {
     input.lmb.transition_count += 1;
   }
 
   input.rmb.down = IsMouseButtonDown(MOUSE_BUTTON_RIGHT);
-  if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+  if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
+  {
     input.rmb.transition_count += 1;
   }
-  if (IsMouseButtonReleased(MOUSE_BUTTON_RIGHT)) {
+  if (IsMouseButtonReleased(MOUSE_BUTTON_RIGHT))
+  {
     input.rmb.transition_count += 1;
   }
 
-  for (u32 i = 0; i < input.keys.size(); ++i) {
+  for (u32 i = 0; i < input.keys.size(); ++i)
+  {
     auto key        = GKey(i);
     input.keys[key] = get_key_state(key);
   }
 }
 
-void accumulate_input(Input& to, const Input& from) {
+void accumulate_input(Input& to, const Input& from)
+{
   to.mouse_pos = from.mouse_pos;
   to.mouse_scroll += from.mouse_scroll;
 
@@ -168,7 +180,8 @@ void accumulate_input(Input& to, const Input& from) {
   to.rmb.down = from.rmb.down;
   to.rmb.transition_count += from.rmb.transition_count;
 
-  for (u32 i = 0; i < from.keys.size(); ++i) {
+  for (u32 i = 0; i < from.keys.size(); ++i)
+  {
     auto key         = GKey(i);
     auto& to_state   = to.keys[key];
     auto& from_state = from.keys[key];
@@ -177,24 +190,30 @@ void accumulate_input(Input& to, const Input& from) {
   }
 }
 
-void clear(Input& input) {
+void clear(Input& input)
+{
   auto mouse_pos  = input.mouse_pos;
   input           = {};
   input.mouse_pos = mouse_pos;
 }
 
-vec2 get_move_vector(const Input& input) {
+vec2 get_move_vector(const Input& input)
+{
   vec2 out{};
-  if (action_state(input, ACTION_MOVE_UP).pressed()) {
+  if (action_state(input, ACTION_MOVE_UP).pressed())
+  {
     out.y -= 1;
   }
-  if (action_state(input, ACTION_MOVE_DOWN).pressed()) {
+  if (action_state(input, ACTION_MOVE_DOWN).pressed())
+  {
     out.y += 1;
   }
-  if (action_state(input, ACTION_MOVE_LEFT).pressed()) {
+  if (action_state(input, ACTION_MOVE_LEFT).pressed())
+  {
     out.x -= 1;
   }
-  if (action_state(input, ACTION_MOVE_RIGHT).pressed()) {
+  if (action_state(input, ACTION_MOVE_RIGHT).pressed())
+  {
     out.x += 1;
   }
   return out;

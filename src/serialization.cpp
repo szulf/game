@@ -9,13 +9,17 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(vec2, x, y);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Color, r, g, b, a);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Rectangle, x, y, width, height);
 
-void to_json(json& j, ItemType t) {
+void to_json(json& j, ItemType t)
+{
   j = get_item_name(t);
 }
 
-void from_json(const json& j, ItemType& t) {
-  for (u32 i = 0; i < ITEM_COUNT; ++i) {
-    if (j == get_item_name(ItemType(i))) {
+void from_json(const json& j, ItemType& t)
+{
+  for (u32 i = 0; i < ITEM_COUNT; ++i)
+  {
+    if (j == get_item_name(ItemType(i)))
+    {
       t = ItemType(i);
       return;
     }
@@ -33,13 +37,16 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Component, slot, pos);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ComponentSlot, pos);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ResourceMessage, requested_items, arrival_time, batch_number);
 
-void to_json(json& j, const Maintenance& m) {
+void to_json(json& j, const Maintenance& m)
+{
   std::visit(
     overloaded{
-      [&](const std::monostate&) {
+      [&](const std::monostate&)
+      {
         j = nullptr;
       },
-      [&](const MaintenanceLubrication& v) {
+      [&](const MaintenanceLubrication& v)
+      {
         j = json{
           {"type", v.NAME},
           {"open", v.open},
@@ -47,14 +54,16 @@ void to_json(json& j, const Maintenance& m) {
           {"points", v.points},
         };
       },
-      [&](const MaintenanceCleaning& v) {
+      [&](const MaintenanceCleaning& v)
+      {
         j = json{
           {"type", v.NAME},
           {"open", v.open},
           {"dirty_rects", v.dirty_rects},
         };
       },
-      [&](const MaintenanceComponentReplacement& v) {
+      [&](const MaintenanceComponentReplacement& v)
+      {
         j = json{
           {"type", v.NAME},
           {"open", v.open},
@@ -63,7 +72,8 @@ void to_json(json& j, const Maintenance& m) {
           {"fixed", v.fixed},
         };
       },
-      [&](const MaintenanceCalibration& v) {
+      [&](const MaintenanceCalibration& v)
+      {
         j = json{
           {"type", v.NAME},
           {"open", v.open},
@@ -73,7 +83,8 @@ void to_json(json& j, const Maintenance& m) {
           {"t", v.t},
         };
       },
-      [&](const MaintenanceMessagingSystem& v) {
+      [&](const MaintenanceMessagingSystem& v)
+      {
         j = json{
           {"type", v.NAME},
         };
@@ -83,32 +94,41 @@ void to_json(json& j, const Maintenance& m) {
   );
 }
 
-void from_json(const json& j, Maintenance& m) {
-  if (j.is_null()) {
+void from_json(const json& j, Maintenance& m)
+{
+  if (j.is_null())
+  {
     m = std::monostate{};
     return;
   }
 
   auto type = j.at("type").get<std::string>();
-  if (type == MaintenanceLubrication::NAME) {
+  if (type == MaintenanceLubrication::NAME)
+  {
     MaintenanceLubrication v{};
     j.at("open").get_to(v.open);
     j.at("cogwheels").get_to(v.cogwheels);
     j.at("points").get_to(v.points);
     m = v;
-  } else if (type == MaintenanceCleaning::NAME) {
+  }
+  else if (type == MaintenanceCleaning::NAME)
+  {
     MaintenanceCleaning v{};
     j.at("open").get_to(v.open);
     j.at("dirty_rects").get_to(v.dirty_rects);
     m = v;
-  } else if (type == MaintenanceComponentReplacement::NAME) {
+  }
+  else if (type == MaintenanceComponentReplacement::NAME)
+  {
     MaintenanceComponentReplacement v{};
     j.at("open").get_to(v.open);
     j.at("slots").get_to(v.slots);
     j.at("broken").get_to(v.broken);
     j.at("fixed").get_to(v.fixed);
     m = v;
-  } else if (type == MaintenanceCalibration::NAME) {
+  }
+  else if (type == MaintenanceCalibration::NAME)
+  {
     MaintenanceCalibration v{};
     j.at("open").get_to(v.open);
     j.at("range_low").get_to(v.range_low);
@@ -116,21 +136,26 @@ void from_json(const json& j, Maintenance& m) {
     j.at("value").get_to(v.value);
     j.at("t").get_to(v.t);
     m = v;
-  } else if (type == MaintenanceMessagingSystem::NAME) {
+  }
+  else if (type == MaintenanceMessagingSystem::NAME)
+  {
     MaintenanceMessagingSystem v{};
     m = v;
   }
 }
 
-void to_json(json& j, const EntityData& data) {
+void to_json(json& j, const EntityData& data)
+{
   std::visit(
     overloaded{
-      [&](const Block&) {
+      [&](const Block&)
+      {
         j = json{
           {"type", "block"},
         };
       },
-      [&](const Player& v) {
+      [&](const Player& v)
+      {
         j = json{
           {"type", "player"},
           {"inventory", v.inventory},
@@ -139,13 +164,15 @@ void to_json(json& j, const EntityData& data) {
           {"hand", v.hand},
         };
       },
-      [&](const Storage& v) {
+      [&](const Storage& v)
+      {
         j = json{
           {"type", "storage"},
           {"inventory", v.inventory},
         };
       },
-      [&](const Conveyor& v) {
+      [&](const Conveyor& v)
+      {
         j = json{
           {"type", "conveyor"},
           {"rotation", v.rotation},
@@ -154,20 +181,23 @@ void to_json(json& j, const EntityData& data) {
           {"moves_from", v.moves_from},
         };
       },
-      [&](const Item& v) {
+      [&](const Item& v)
+      {
         j = json{
           {"type", "item"},
           {"slot", v.slot},
         };
       },
-      [&](const WorldTunnel& v) {
+      [&](const WorldTunnel& v)
+      {
         j = json{
           {"type", "world_tunnel"},
           {"to", v.to},
           {"inventory", v.inventory},
         };
       },
-      [&](const ResourceMessageSender& v) {
+      [&](const ResourceMessageSender& v)
+      {
         j = json{
           {"type", "resource_message_sender"},
           {"maintenance", v.maintenance},
@@ -175,14 +205,16 @@ void to_json(json& j, const EntityData& data) {
           {"msg_in_create", v.msg_in_create},
         };
       },
-      [&](const ResourceMessageReceiver& v) {
+      [&](const ResourceMessageReceiver& v)
+      {
         j = json{
           {"type", "resource_message_receiver"},
           {"maintenance", v.maintenance},
           {"inventory", v.inventory},
         };
       },
-      [&](const Assembler& v) {
+      [&](const Assembler& v)
+      {
         j = json{
           {"type", "assembler"},
           {"maintenance", v.maintenance},
@@ -191,7 +223,8 @@ void to_json(json& j, const EntityData& data) {
           {"t", v.t},
         };
       },
-      [&](const Balancer& v) {
+      [&](const Balancer& v)
+      {
         j = json{
           {"type", "balancer"},
           {"rotation", v.rotation},
@@ -205,63 +238,85 @@ void to_json(json& j, const EntityData& data) {
   );
 }
 
-void from_json(const json& j, EntityData& d) {
+void from_json(const json& j, EntityData& d)
+{
   auto type = j.at("type").get<std::string>();
-  if (type == "block") {
+  if (type == "block")
+  {
     d = Block{};
-  } else if (type == "player") {
+  }
+  else if (type == "player")
+  {
     Player v{};
     j.at("inventory").get_to(v.inventory);
     j.at("interaction_radius").get_to(v.interaction_radius);
     j.at("open_gui").get_to(v.open_gui);
     j.at("hand").get_to(v.hand);
     d = v;
-  } else if (type == "storage") {
+  }
+  else if (type == "storage")
+  {
     Storage v{};
     j.at("inventory").get_to(v.inventory);
     d = v;
-  } else if (type == "conveyor") {
+  }
+  else if (type == "conveyor")
+  {
     Conveyor v{};
     j.at("rotation").get_to(v.rotation);
     j.at("to").get_to(v.to);
     j.at("conveyor_items").get_to(v.conveyor_items);
     j.at("moves_from").get_to(v.moves_from);
     d = v;
-  } else if (type == "item") {
+  }
+  else if (type == "item")
+  {
     Item v{};
     j.at("slot").get_to(v.slot);
     d = v;
-  } else if (type == "world_tunnel") {
+  }
+  else if (type == "world_tunnel")
+  {
     WorldTunnel v{};
     j.at("to").get_to(v.to);
     j.at("inventory").get_to(v.inventory);
     d = v;
-  } else if (type == "resource_message_sender") {
+  }
+  else if (type == "resource_message_sender")
+  {
     ResourceMessageSender v{};
     j.at("maintenance").get_to(v.maintenance);
     j.at("page").get_to(v.page);
     j.at("msg_in_create").get_to(v.msg_in_create);
     d = v;
-  } else if (type == "resource_message_receiver") {
+  }
+  else if (type == "resource_message_receiver")
+  {
     ResourceMessageReceiver v{};
     j.at("maintenance").get_to(v.maintenance);
     j.at("inventory").get_to(v.inventory);
     d = v;
-  } else if (type == "assembler") {
+  }
+  else if (type == "assembler")
+  {
     Assembler v{};
     j.at("maintenance").get_to(v.maintenance);
     j.at("selected_recipe_idx").get_to(v.selected_recipe_idx);
     j.at("inventory").get_to(v.inventory);
     j.at("t").get_to(v.t);
     d = v;
-  } else if (type == "balancer") {
+  }
+  else if (type == "balancer")
+  {
     Balancer v{};
     j.at("rotation").get_to(v.rotation);
     j.at("conveyor_items").get_to(v.conveyor_items);
     j.at("moves_from").get_to(v.moves_from);
     j.at("last_lane").get_to(v.last_lane);
     d = v;
-  } else {
+  }
+  else
+  {
     ASSERT(false, "invalid entity data type");
   }
 }
@@ -271,7 +326,8 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Entity, id, pos, world, data);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(EntityStore, free_slots, next_entity_idx, entities);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(ResourceMessageQueue, msgs);
 
-void to_json(json& j, const State& s) {
+void to_json(json& j, const State& s)
+{
   j = json{
     {"version", s.SERIALIZATION_VERSION},
     {"minutes", s.minutes},
@@ -282,7 +338,8 @@ void to_json(json& j, const State& s) {
   };
 }
 
-void from_json(const json& j, State& s) {
+void from_json(const json& j, State& s)
+{
   ASSERT(j.at("version") == s.SERIALIZATION_VERSION, "invalid serialization version");
   j.at("minutes").get_to(s.minutes);
   j.at("resource_message_queue").get_to(s.resource_message_queue);
@@ -291,13 +348,15 @@ void from_json(const json& j, State& s) {
   j.at("store").get_to(s.store);
 }
 
-void save_state_to_file(const State& state, const std::filesystem::path& filepath) {
+void save_state_to_file(const State& state, const std::filesystem::path& filepath)
+{
   json j(state);
   std::ofstream file{filepath};
   file << std::setw(4) << j << '\n';
 }
 
-void load_state_from_file(State& state, const std::filesystem::path& filepath) {
+void load_state_from_file(State& state, const std::filesystem::path& filepath)
+{
   std::ifstream file{filepath};
   json j         = json::parse(file);
   auto new_state = j.get<State>();

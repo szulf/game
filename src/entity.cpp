@@ -6,8 +6,10 @@
 #include "utils.h"
 #include "items.h"
 
-std::string_view world_to_string(World world) {
-  switch (world) {
+std::string_view world_to_string(World world)
+{
+  switch (world)
+  {
     case WORLD_MAIN:
       return "main";
     case WORLD_MESSAGING:
@@ -25,20 +27,23 @@ std::string_view world_to_string(World world) {
 // y * y_multipler = a * x + _
 // the y_multiplier exists to account for equations in the form of x = ...
 // (you just pass y_multiplier = 0, a = -1)
-static f32 closer_y_intercept_of_tangent_line(const Cogwheel& cog_a, const Cogwheel& cog_b, f32 a) {
+static f32 closer_y_intercept_of_tangent_line(const Cogwheel& cog_a, const Cogwheel& cog_b, f32 a)
+{
   f32 b_1 = (cog_a.radius * std::sqrt((a * a) + 1)) - (a * cog_a.pos.x) + cog_a.pos.y;
   f32 b_2 = -(cog_a.radius * std::sqrt((a * a) + 1)) - (a * cog_a.pos.x) + cog_a.pos.y;
 
   f32 d_1 = std::abs((a * cog_b.pos.x) - cog_b.pos.y + (b_1)) / std::sqrt((a * a) + 1);
   f32 d_2 = std::abs((a * cog_b.pos.x) - cog_b.pos.y + (b_2)) / std::sqrt((a * a) + 1);
 
-  if (d_1 < d_2) {
+  if (d_1 < d_2)
+  {
     return b_1;
   }
   return b_2;
 }
 
-void maintenance_init_minigame(MaintenanceLubrication& state) {
+void maintenance_init_minigame(MaintenanceLubrication& state)
+{
   // TODO: randomize these in the future
   state.cogwheels.push_back({{64, 64}, 64.0f, WHITE});
   state.cogwheels.push_back({{156, 128}, 48.0f, GRAY});
@@ -49,40 +54,54 @@ void maintenance_init_minigame(MaintenanceLubrication& state) {
 
   // NOTE: find the intersection point between every two cogs (treated as circles)
   // only exists if two circles are close enough to each other
-  for (u32 i = 0; i < state.cogwheels.size(); ++i) {
+  for (u32 i = 0; i < state.cogwheels.size(); ++i)
+  {
     auto& cog_a = state.cogwheels[i];
-    for (u32 j = i + 1; j < state.cogwheels.size(); ++j) {
+    for (u32 j = i + 1; j < state.cogwheels.size(); ++j)
+    {
       auto& cog_b = state.cogwheels[j];
 
       f32 dist_between_circles = length(cog_b.pos - cog_a.pos) - (cog_b.radius + cog_a.radius);
-      if (dist_between_circles > 3.0f) {
+      if (dist_between_circles > 3.0f)
+      {
         continue;
       }
 
       vec2 tangency_a{};
       vec2 tangency_b{};
-      if (cog_a.pos.y == cog_b.pos.y) {
+      if (cog_a.pos.y == cog_b.pos.y)
+      {
         ASSERT(cog_a.pos.x != cog_b.pos.x, "two circles cannot have the same position");
         tangency_a = cog_a.pos;
         tangency_b = cog_b.pos;
-        if (cog_a.pos.x > cog_b.pos.x) {
+        if (cog_a.pos.x > cog_b.pos.x)
+        {
           tangency_a.x -= cog_a.radius;
           tangency_b.x += cog_b.radius;
-        } else {
+        }
+        else
+        {
           tangency_a.x += cog_a.radius;
           tangency_b.x -= cog_b.radius;
         }
-      } else if (cog_a.pos.x == cog_b.pos.x) {
+      }
+      else if (cog_a.pos.x == cog_b.pos.x)
+      {
         tangency_a = cog_a.pos;
         tangency_b = cog_b.pos;
-        if (cog_a.pos.y > cog_b.pos.y) {
+        if (cog_a.pos.y > cog_b.pos.y)
+        {
           tangency_a.y -= cog_a.radius;
           tangency_b.y += cog_b.radius;
-        } else {
+        }
+        else
+        {
           tangency_a.y += cog_a.radius;
           tangency_b.y -= cog_b.radius;
         }
-      } else {
+      }
+      else
+      {
         // NOTE: line connecting the centers of the two circles
         // f(x) = a * x + b
         f32 a = (cog_b.pos.y - cog_a.pos.y) / (cog_b.pos.x - cog_a.pos.x);
@@ -110,22 +129,27 @@ void maintenance_init_minigame(MaintenanceLubrication& state) {
   }
 }
 
-bool maintenance_update_minigame(MaintenanceLubrication& state, const Input& input, f32 dt) {
+bool maintenance_update_minigame(MaintenanceLubrication& state, const Input& input, f32 dt)
+{
   bool done = true;
-  for (auto& point : state.points) {
+  for (auto& point : state.points)
+  {
     vec2 origin = point.dims / 2.0f;
     if (
       input.lmb.down && CheckCollisionRecs(
                           rect_from_vec2x2(point.pos + state.window_offset - origin, point.dims),
                           rect_from_vec2x2(input.mouse_pos, {1, 1})
                         )
-    ) {
-      if (point.progress < 1.0f) {
+    )
+    {
+      if (point.progress < 1.0f)
+      {
         point.progress += dt * (1.0f / LubricationPoint::TIME_TO_LUBRICATE);
       }
     }
 
-    if (point.progress < 1.0f) {
+    if (point.progress < 1.0f)
+    {
       done = false;
     }
   }
@@ -137,18 +161,22 @@ void maintenance_render_minigame(
   const AssetManager&,
   const RenderTexture2D& render_texture,
   const vec2& window_offset
-) {
+)
+{
   // TODO: i really really dont like this, dont know how else to do it tho
   state.window_offset = window_offset;
 
   BeginTextureMode(render_texture);
   ClearBackground(BLACK);
-  for (const auto& cog : state.cogwheels) {
+  for (const auto& cog : state.cogwheels)
+  {
     DrawCircleV(vec2_to_raylib(cog.pos), cog.radius, cog.color);
   }
-  for (const auto& point : state.points) {
+  for (const auto& point : state.points)
+  {
     Color color = point.color;
-    if (point.progress >= 1.0f) {
+    if (point.progress >= 1.0f)
+    {
       color = YELLOW;
     }
     DrawRectanglePro(
@@ -162,9 +190,11 @@ void maintenance_render_minigame(
 }
 
 // TODO: sometimes it seems like the dirty rects get initialized with progress > 0
-void maintenance_init_minigame(MaintenanceCleaning& state) {
+void maintenance_init_minigame(MaintenanceCleaning& state)
+{
   static constexpr vec2 MAX_DIMS = {96, 96};
-  for (i32 i = 0; i < 3; ++i) {
+  for (i32 i = 0; i < 3; ++i)
+  {
     Rectangle area{};
     area.x =
       random_get<f32>(state.OUTER_RECT.x, state.OUTER_RECT.x + state.OUTER_RECT.width - MAX_DIMS.x);
@@ -179,11 +209,14 @@ void maintenance_init_minigame(MaintenanceCleaning& state) {
   }
 }
 
-bool maintenance_update_minigame(MaintenanceCleaning& state, const Input& input, f32) {
+bool maintenance_update_minigame(MaintenanceCleaning& state, const Input& input, f32)
+{
   bool done = true;
 
-  for (auto& dirty_rect : state.dirty_rects) {
-    if (dirty_rect.progress >= 1.0f) {
+  for (auto& dirty_rect : state.dirty_rects)
+  {
+    if (dirty_rect.progress >= 1.0f)
+    {
       continue;
     }
     done = false;
@@ -195,7 +228,8 @@ bool maintenance_update_minigame(MaintenanceCleaning& state, const Input& input,
     if (
       input.lmb.down &&
       CheckCollisionRecs(dirty_rect_check, rect_from_vec2x2(input.mouse_pos, {1, 1}))
-    ) {
+    )
+    {
       auto moved_dist = length(state.last_mouse_pos - input.mouse_pos);
       dirty_rect.progress += moved_dist * 0.003f;
       // NOTE: clamping to 1.0f to avoid weird rendering glitches with the opacity
@@ -213,7 +247,8 @@ void maintenance_render_minigame(
   const AssetManager&,
   const RenderTexture2D& render_texture,
   const vec2& window_offset
-) {
+)
+{
   state.window_offset = window_offset;
 
   BeginTextureMode(render_texture);
@@ -221,7 +256,8 @@ void maintenance_render_minigame(
   DrawRectangleLinesEx(state.OUTER_RECT, 5, GRAY);
   DrawCircleV({128, 128}, 20, GRAY);
   DrawCircleLinesV({128, 128}, 112, GRAY);
-  for (const auto& dirty_rect : state.dirty_rects) {
+  for (const auto& dirty_rect : state.dirty_rects)
+  {
     Color color = BROWN;
     color.a *= (1.0f - dirty_rect.progress);
     DrawRectanglePro(dirty_rect.area, {}, 0, color);
@@ -229,7 +265,8 @@ void maintenance_render_minigame(
   EndTextureMode();
 }
 
-void maintenance_init_minigame(MaintenanceComponentReplacement& state) {
+void maintenance_init_minigame(MaintenanceComponentReplacement& state)
+{
   state.slots[COMPONENT_SLOT_BROKEN]  = {.pos = {64, 192}};
   state.slots[COMPONENT_SLOT_FIXED]   = {.pos = {192, 192}};
   state.slots[COMPONENT_SLOT_MACHINE] = {.pos = {128, 64}};
@@ -250,22 +287,27 @@ static void update_component(
   std::span<ComponentSlot> slots,
   const Input& input,
   const vec2& window_offset
-) {
+)
+{
   auto origin = comp.DIMS * 0.5f;
   if (
     input.lmb.pressed() && CheckCollisionRecs(
                              rect_from_vec2x2(comp.pos + window_offset - origin, comp.DIMS),
                              rect_from_vec2x2(input.mouse_pos, {1, 1})
                            )
-  ) {
+  )
+  {
     comp.dragging = true;
   }
-  if (comp.dragging) {
+  if (comp.dragging)
+  {
     comp.pos = input.mouse_pos - window_offset;
 
-    if (!input.lmb.down) {
+    if (!input.lmb.down)
+    {
       comp.dragging = false;
-      for (u32 slot_idx = 0; slot_idx < slots.size(); ++slot_idx) {
+      for (u32 slot_idx = 0; slot_idx < slots.size(); ++slot_idx)
+      {
         auto& slot       = slots[slot_idx];
         auto slot_origin = slot.DIMS * 0.5f;
         if (
@@ -274,7 +316,8 @@ static void update_component(
             rect_from_vec2x2(slot.pos + window_offset - slot_origin, slot.DIMS),
             rect_from_vec2x2(input.mouse_pos, {1, 1})
           )
-        ) {
+        )
+        {
           comp.slot = ComponentSlotType(slot_idx);
         }
       }
@@ -283,15 +326,16 @@ static void update_component(
   }
 }
 
-bool maintenance_update_minigame(MaintenanceComponentReplacement& state, const Input& input, f32) {
+bool maintenance_update_minigame(MaintenanceComponentReplacement& state, const Input& input, f32)
+{
   update_component(state.broken, state.fixed, state.slots, input, state.window_offset);
   update_component(state.fixed, state.broken, state.slots, input, state.window_offset);
 
   return state.fixed.slot == COMPONENT_SLOT_MACHINE;
 }
 
-static void
-render_component(Component& comp, const AssetManager& assets, TextureType texture_type) {
+static void render_component(Component& comp, const AssetManager& assets, TextureType texture_type)
+{
   auto& texture     = assets.textures[texture_type];
   auto texture_dims = dims_from_texture(texture);
   auto source_rect  = rect_from_vec2x2({}, texture_dims);
@@ -305,12 +349,14 @@ void maintenance_render_minigame(
   const AssetManager& assets,
   const RenderTexture2D& render_texture,
   const vec2& window_offset
-) {
+)
+{
   state.window_offset = window_offset;
 
   BeginTextureMode(render_texture);
   ClearBackground(BLACK);
-  for (const auto& slot : state.slots) {
+  for (const auto& slot : state.slots)
+  {
     auto rect   = rect_from_vec2x2(slot.pos, slot.DIMS);
     auto origin = slot.DIMS * 0.5f;
     DrawRectanglePro(rect, vec2_to_raylib(origin), 0, LIGHTGRAY);
@@ -320,7 +366,8 @@ void maintenance_render_minigame(
   EndTextureMode();
 }
 
-void maintenance_init_minigame(MaintenanceCalibration& state) {
+void maintenance_init_minigame(MaintenanceCalibration& state)
+{
   state.range_low  = random_get<f32>(30.0f, 50.0f);
   state.range_low  = std::round(state.range_low * 10.0f) / 10.0f;
   state.range_high = state.range_low + random_get<f32>(1.0f, 50.0f);
@@ -330,7 +377,8 @@ void maintenance_init_minigame(MaintenanceCalibration& state) {
   state.value = std::round(state.value * 10.0f) / 10.0f;
 }
 
-bool maintenance_update_minigame(MaintenanceCalibration& state, const Input& input, f32 dt) {
+bool maintenance_update_minigame(MaintenanceCalibration& state, const Input& input, f32 dt)
+{
   ASSERT_NO_MSG(
     state.add_rect.width == state.remove_rect.width &&
     state.add_rect.height == state.remove_rect.height
@@ -343,7 +391,8 @@ bool maintenance_update_minigame(MaintenanceCalibration& state, const Input& inp
   );
   if (
     input.lmb.down && CheckCollisionRecs(check_add_rect, rect_from_vec2x2(input.mouse_pos, {1, 1}))
-  ) {
+  )
+  {
     state.value += 0.1f;
   }
   auto check_remove_rect = rect_from_vec2x2(
@@ -353,14 +402,18 @@ bool maintenance_update_minigame(MaintenanceCalibration& state, const Input& inp
   if (
     input.lmb.down &&
     CheckCollisionRecs(check_remove_rect, rect_from_vec2x2(input.mouse_pos, {1, 1}))
-  ) {
+  )
+  {
     state.value -= 0.1f;
   }
   state.value = std::round(state.value * 10.0f) / 10.0f;
 
-  if (state.range_low <= state.value && state.value <= state.range_high) {
+  if (state.range_low <= state.value && state.value <= state.range_high)
+  {
     state.t += dt;
-  } else {
+  }
+  else
+  {
     state.t = 0;
   }
 
@@ -377,7 +430,8 @@ void maintenance_render_minigame(
   const AssetManager&,
   const RenderTexture2D& render_texture,
   const vec2& window_offset
-) {
+)
+{
   state.window_offset = window_offset;
 
   ASSERT_NO_MSG(
@@ -415,13 +469,18 @@ void maintenance_render_minigame(
   EndTextureMode();
 }
 
-std::string_view maintenance_name(const Maintenance& maintenance) {
+std::string_view maintenance_name(const Maintenance& maintenance)
+{
   return std::visit(
-    [](const auto& value) -> std::string_view {
+    [](const auto& value) -> std::string_view
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (std::is_same_v<T, std::monostate>) {
+      if constexpr (std::is_same_v<T, std::monostate>)
+      {
         return "null";
-      } else {
+      }
+      else
+      {
         return value.NAME;
       }
     },
@@ -429,13 +488,18 @@ std::string_view maintenance_name(const Maintenance& maintenance) {
   );
 }
 
-ItemType maintenance_fix_item(const Maintenance& maintenance) {
+ItemType maintenance_fix_item(const Maintenance& maintenance)
+{
   return std::visit(
-    [](const auto& value) -> ItemType {
+    [](const auto& value) -> ItemType
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (std::is_same_v<T, std::monostate>) {
+      if constexpr (std::is_same_v<T, std::monostate>)
+      {
         ASSERT(false, "null maintenance has no fix item");
-      } else {
+      }
+      else
+      {
         return value.FIX_ITEM;
       }
     },
@@ -443,11 +507,14 @@ ItemType maintenance_fix_item(const Maintenance& maintenance) {
   );
 }
 
-bool* maintenance_is_minigame_open(Maintenance& maintenance) {
+bool* maintenance_is_minigame_open(Maintenance& maintenance)
+{
   return std::visit(
-    [](auto& value) -> bool* {
+    [](auto& value) -> bool*
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (MaintenanceHasMiniGame<T>) {
+      if constexpr (MaintenanceHasMiniGame<T>)
+      {
         return &value.open;
       }
       return nullptr;
@@ -456,11 +523,14 @@ bool* maintenance_is_minigame_open(Maintenance& maintenance) {
   );
 }
 
-void maintenance_init_minigame(Maintenance& maintenance) {
+void maintenance_init_minigame(Maintenance& maintenance)
+{
   std::visit(
-    [](auto& value) {
+    [](auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (MaintenanceHasMiniGame<T>) {
+      if constexpr (MaintenanceHasMiniGame<T>)
+      {
         maintenance_init_minigame(value);
       }
     },
@@ -468,11 +538,14 @@ void maintenance_init_minigame(Maintenance& maintenance) {
   );
 }
 
-bool maintenance_update_minigame(Maintenance& maintenance, const Input& input, f32 dt) {
+bool maintenance_update_minigame(Maintenance& maintenance, const Input& input, f32 dt)
+{
   return std::visit(
-    [&](auto& value) -> bool {
+    [&](auto& value) -> bool
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (MaintenanceHasMiniGame<T>) {
+      if constexpr (MaintenanceHasMiniGame<T>)
+      {
         return maintenance_update_minigame(value, input, dt);
       }
       return false;
@@ -486,11 +559,14 @@ void maintenance_render_minigame(
   const AssetManager& assets,
   const RenderTexture2D& render_texture,
   const vec2& window_offset
-) {
+)
+{
   std::visit(
-    [&](auto& value) {
+    [&](auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (MaintenanceHasMiniGame<T>) {
+      if constexpr (MaintenanceHasMiniGame<T>)
+      {
         maintenance_render_minigame(value, assets, render_texture, window_offset);
       }
     },
@@ -498,14 +574,18 @@ void maintenance_render_minigame(
   );
 }
 
-std::span<ResourceMessage> get_first_resource_message_batch(ResourceMessageQueue& queue) {
-  if (queue.msgs.empty()) {
+std::span<ResourceMessage> get_first_resource_message_batch(ResourceMessageQueue& queue)
+{
+  if (queue.msgs.empty())
+  {
     return {};
   }
   u32 first_batch_number = queue.msgs[0].batch_number;
   u32 batch_end{};
-  for (auto& msg : queue.msgs) {
-    if (msg.batch_number != first_batch_number) {
+  for (auto& msg : queue.msgs)
+  {
+    if (msg.batch_number != first_batch_number)
+    {
       break;
     }
     ++batch_end;
@@ -513,15 +593,19 @@ std::span<ResourceMessage> get_first_resource_message_batch(ResourceMessageQueue
   return {queue.msgs.begin(), queue.msgs.begin() + batch_end};
 }
 
-std::span<ResourceMessage> get_last_resource_message_batch(ResourceMessageQueue& queue) {
-  if (queue.msgs.empty()) {
+std::span<ResourceMessage> get_last_resource_message_batch(ResourceMessageQueue& queue)
+{
+  if (queue.msgs.empty())
+  {
     return {};
   }
   u32 last_batch_number = queue.msgs.back().batch_number;
   u32 batch_start{};
-  for (i32 i = i32(queue.msgs.size()) - 1; i >= 0; --i) {
+  for (i32 i = i32(queue.msgs.size()) - 1; i >= 0; --i)
+  {
     auto& msg = queue.msgs[i];
-    if (msg.batch_number != last_batch_number) {
+    if (msg.batch_number != last_batch_number)
+    {
       break;
     }
     batch_start = i;
@@ -530,47 +614,62 @@ std::span<ResourceMessage> get_last_resource_message_batch(ResourceMessageQueue&
 }
 
 static bool
-fits_in_last_batch(ResourceMessageQueue& queue, const ResourceMessage& msg, u64 game_time) {
+fits_in_last_batch(ResourceMessageQueue& queue, const ResourceMessage& msg, u64 game_time)
+{
   ResourceMessage dummy_msg{};
   auto last_batch = get_last_resource_message_batch(queue);
-  if (last_batch.empty()) {
+  if (last_batch.empty())
+  {
     return true;
   }
 
   // NOTE: time check
-  if (last_batch[0].arrival_time - game_time <= 3 * 60) {
+  if (last_batch[0].arrival_time - game_time <= 3 * 60)
+  {
     return false;
   }
 
   // NOTE: item count check
-  for (const auto& batch_msg : last_batch) {
-    for (u32 i = 0; i < dummy_msg.requested_items.size(); ++i) {
+  for (const auto& batch_msg : last_batch)
+  {
+    for (u32 i = 0; i < dummy_msg.requested_items.size(); ++i)
+    {
       dummy_msg.requested_items[i] += batch_msg.requested_items[i];
     }
   }
-  for (u32 i = 0; i < dummy_msg.requested_items.size(); ++i) {
+  for (u32 i = 0; i < dummy_msg.requested_items.size(); ++i)
+  {
     dummy_msg.requested_items[i] += msg.requested_items[i];
   }
-  for (u32 i = 0; i < dummy_msg.requested_items.size(); ++i) {
-    if (dummy_msg.requested_items[i] > item_info(REQUESTABLE_ITEMS[i]).max_count) {
+  for (u32 i = 0; i < dummy_msg.requested_items.size(); ++i)
+  {
+    if (dummy_msg.requested_items[i] > item_info(REQUESTABLE_ITEMS[i]).max_count)
+    {
       return false;
     }
   }
   return true;
 }
 
-void add_resource_message(ResourceMessageQueue& queue, ResourceMessage& msg, u64 game_time) {
+void add_resource_message(ResourceMessageQueue& queue, ResourceMessage& msg, u64 game_time)
+{
   // TODO: maybe calculate this from the amount of items requested?
   static constexpr u64 MINUTES_TO_ARRIVAL = 10;
 
-  if (queue.msgs.empty()) {
+  if (queue.msgs.empty())
+  {
     msg.batch_number = 0;
     msg.arrival_time = game_time + MINUTES_TO_ARRIVAL;
-  } else {
-    if (fits_in_last_batch(queue, msg, game_time)) {
+  }
+  else
+  {
+    if (fits_in_last_batch(queue, msg, game_time))
+    {
       msg.batch_number = queue.msgs.back().batch_number;
       msg.arrival_time = queue.msgs.back().arrival_time;
-    } else {
+    }
+    else
+    {
       msg.batch_number = queue.msgs.back().batch_number + 1;
       msg.arrival_time = game_time + MINUTES_TO_ARRIVAL;
     }
@@ -578,47 +677,58 @@ void add_resource_message(ResourceMessageQueue& queue, ResourceMessage& msg, u64
   queue.msgs.push_back(msg);
 }
 
-void remove_resource_message(ResourceMessageQueue& queue, u32 idx) {
+void remove_resource_message(ResourceMessageQueue& queue, u32 idx)
+{
   queue.msgs.erase(queue.msgs.begin() + idx);
 }
 
-bool resource_message_receiver_empty(const ResourceMessageReceiver& msg_receiver) {
-  for (auto& slot : msg_receiver.inventory) {
-    if (slot) {
+bool resource_message_receiver_empty(const ResourceMessageReceiver& msg_receiver)
+{
+  for (auto& slot : msg_receiver.inventory)
+  {
+    if (slot)
+    {
       return false;
     }
   }
   return true;
 }
 
-ItemSlot& assembler_input_slot(Assembler& assembler, u32 idx) {
+ItemSlot& assembler_input_slot(Assembler& assembler, u32 idx)
+{
   ASSERT_NO_MSG(idx < Recipe::MAX_INPUT_SLOTS);
   return assembler.inventory[idx];
 }
 
-ItemSlot& assembler_output_slot(Assembler& assembler, u32 idx) {
+ItemSlot& assembler_output_slot(Assembler& assembler, u32 idx)
+{
   ASSERT_NO_MSG(idx < Recipe::MAX_OUTPUT_SLOTS);
   return assembler.inventory[idx + Recipe::MAX_INPUT_SLOTS];
 }
 
-EntityIterator begin(EntityStore& store) {
+EntityIterator begin(EntityStore& store)
+{
   EntityIterator iter{};
   iter.curr = store.entities.data();
   iter.end  = iter.curr + store.entities.size();
-  while (iter.curr < iter.end && !iter.curr->id) {
+  while (iter.curr < iter.end && !iter.curr->id)
+  {
     ++iter.curr;
   }
   return iter;
 }
 
-EntityIterator end(EntityStore& store) {
+EntityIterator end(EntityStore& store)
+{
   EntityIterator iter{};
   iter.curr = iter.end = store.entities.data() + store.entities.size();
   return iter;
 }
 
-static EntityId get_next_entity_id(EntityStore& store) {
-  if (!store.free_slots.empty()) {
+static EntityId get_next_entity_id(EntityStore& store)
+{
+  if (!store.free_slots.empty())
+  {
     auto id = store.free_slots.back();
     store.free_slots.pop_back();
     ++id.gen;
@@ -629,7 +739,8 @@ static EntityId get_next_entity_id(EntityStore& store) {
   return {.idx = store.next_entity_idx, .gen = 0};
 }
 
-EntityId add_entity(EntityStore& store, const Entity& entity) {
+EntityId add_entity(EntityStore& store, const Entity& entity)
+{
   store.command_buffer.push_back(
     AddCommand{
       .entity = entity,
@@ -641,7 +752,8 @@ EntityId add_entity(EntityStore& store, const Entity& entity) {
   return cmd->entity.id;
 }
 
-void remove_entity(EntityStore& store, EntityId id) {
+void remove_entity(EntityStore& store, EntityId id)
+{
   store.command_buffer.push_back(
     RemoveCommand{
       .id = id,
@@ -649,20 +761,25 @@ void remove_entity(EntityStore& store, EntityId id) {
   );
 }
 
-bool contains_entity(EntityStore& store, EntityId id) {
-  if (!id || id.idx > store.entities.size()) {
+bool contains_entity(EntityStore& store, EntityId id)
+{
+  if (!id || id.idx > store.entities.size())
+  {
     return false;
   }
   auto& entity = store.entities[id.idx - 1];
   return entity.id == id;
 }
 
-Entity* get_entity(EntityStore& store, EntityId id) {
-  if (!id || id.idx > store.entities.size()) {
+Entity* get_entity(EntityStore& store, EntityId id)
+{
+  if (!id || id.idx > store.entities.size())
+  {
     return nullptr;
   }
   auto& entity = store.entities[id.idx - 1];
-  if (entity.id != id) {
+  if (entity.id != id)
+  {
     return nullptr;
   }
   return &entity;
@@ -674,8 +791,10 @@ Entity* get_entity_at_pos(
   const vec2& pos,
   const vec2& dims,
   Direction rotation
-) {
-  for (auto& entity : store) {
+)
+{
+  for (auto& entity : store)
+  {
     auto entity_rect = get_rect(entity);
     auto check_rect  = rect(pos, dims, rotation);
     bool same_world  = world == entity.world;
@@ -683,7 +802,8 @@ Entity* get_entity_at_pos(
                        check_rect.x + check_rect.width > entity_rect.x;
     bool y_in_range  = check_rect.y < entity_rect.y + entity_rect.height &&
                        check_rect.y + check_rect.height > entity_rect.y;
-    if (same_world && x_in_range && y_in_range) {
+    if (same_world && x_in_range && y_in_range)
+    {
       return &entity;
     }
   }
@@ -696,9 +816,11 @@ std::vector<Entity*> get_entities_at_pos(
   const vec2& pos,
   const vec2& dims,
   Direction rotation
-) {
+)
+{
   std::vector<Entity*> entities{};
-  for (auto& entity : store) {
+  for (auto& entity : store)
+  {
     auto entity_rect = get_rect(entity);
     auto check_rect  = rect(pos, dims, rotation);
     bool same_world  = world == entity.world;
@@ -706,28 +828,35 @@ std::vector<Entity*> get_entities_at_pos(
                        check_rect.x + check_rect.width > entity_rect.x;
     bool y_in_range  = check_rect.y < entity_rect.y + entity_rect.height &&
                        check_rect.y + check_rect.height > entity_rect.y;
-    if (same_world && x_in_range && y_in_range) {
+    if (same_world && x_in_range && y_in_range)
+    {
       entities.push_back(&entity);
     }
   }
   return entities;
 }
 
-void emit(EntityStore& store, const Event& event) {
+void emit(EntityStore& store, const Event& event)
+{
   store.event_bus.push_back(event);
 }
 
-void flush(EntityStore& store) {
-  for (auto& cmd : store.command_buffer) {
+void flush(EntityStore& store)
+{
+  for (auto& cmd : store.command_buffer)
+  {
     std::visit(
       overloaded{
-        [&](const AddCommand& cmd) {
-          if (store.entities.size() < store.next_entity_idx) {
+        [&](const AddCommand& cmd)
+        {
+          if (store.entities.size() < store.next_entity_idx)
+          {
             store.entities.resize(store.next_entity_idx);
           }
           store.entities[cmd.entity.id.idx - 1] = cmd.entity;
         },
-        [&](const RemoveCommand& cmd) {
+        [&](const RemoveCommand& cmd)
+        {
           store.entities[cmd.id.idx - 1] = {};
           store.free_slots.push_back(cmd.id);
         },
@@ -738,13 +867,16 @@ void flush(EntityStore& store) {
   store.command_buffer.clear();
 }
 
-void clear_event_bus(EntityStore& store) {
+void clear_event_bus(EntityStore& store)
+{
   store.event_bus.clear();
 }
 
-bool rotatable(const Entity& entity) {
+bool rotatable(const Entity& entity)
+{
   return std::visit(
-    [](const auto& value) {
+    [](const auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
       return Rotatable<T>;
     },
@@ -752,8 +884,10 @@ bool rotatable(const Entity& entity) {
   );
 }
 
-std::optional<bool> rotatable(ItemType type) {
-  switch (type) {
+std::optional<bool> rotatable(ItemType type)
+{
+  switch (type)
+  {
     case ITEM_BLOCK:
       return {Rotatable<Block>};
     case ITEM_STORAGE:
@@ -789,9 +923,11 @@ std::optional<bool> rotatable(ItemType type) {
   ASSERT(false, "invalid item type: %d\n", i32(type));
 }
 
-bool solid(const Entity& entity) {
+bool solid(const Entity& entity)
+{
   return std::visit(
-    [](auto& value) {
+    [](auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
       if constexpr (
         is_any_of<
@@ -802,11 +938,16 @@ bool solid(const Entity& entity) {
           ResourceMessageReceiver,
           Assembler,
           Balancer>
-      ) {
+      )
+      {
         return true;
-      } else if constexpr (is_any_of<T, Player, Conveyor, Item, WorldTunnel>) {
+      }
+      else if constexpr (is_any_of<T, Player, Conveyor, Item, WorldTunnel>)
+      {
         return false;
-      } else {
+      }
+      else
+      {
         static_assert(false);
       }
     },
@@ -814,9 +955,11 @@ bool solid(const Entity& entity) {
   );
 }
 
-bool breakable(const Entity& entity) {
+bool breakable(const Entity& entity)
+{
   return std::visit(
-    [](const auto& value) {
+    [](const auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
       return Breakable<T>;
     },
@@ -824,9 +967,11 @@ bool breakable(const Entity& entity) {
   );
 }
 
-bool has_gui(const Entity& entity) {
+bool has_gui(const Entity& entity)
+{
   return std::visit(
-    [](const auto& value) {
+    [](const auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
       if constexpr (
         is_any_of<
@@ -836,11 +981,16 @@ bool has_gui(const Entity& entity) {
           ResourceMessageSender,
           ResourceMessageReceiver,
           Assembler>
-      ) {
+      )
+      {
         return true;
-      } else if constexpr (is_any_of<T, Block, Player, Conveyor, Item, Balancer>) {
+      }
+      else if constexpr (is_any_of<T, Block, Player, Conveyor, Item, Balancer>)
+      {
         return false;
-      } else {
+      }
+      else
+      {
         static_assert(false);
       }
     },
@@ -848,9 +998,11 @@ bool has_gui(const Entity& entity) {
   );
 }
 
-bool has_inventory(const Entity& entity) {
+bool has_inventory(const Entity& entity)
+{
   return std::visit(
-    [](const auto& value) {
+    [](const auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
       return HasInventory<T>;
     },
@@ -858,9 +1010,11 @@ bool has_inventory(const Entity& entity) {
   );
 }
 
-bool has_maintenance(const Entity& entity) {
+bool has_maintenance(const Entity& entity)
+{
   return std::visit(
-    [](const auto& value) {
+    [](const auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
       return HasMaintenance<T>;
     },
@@ -868,9 +1022,11 @@ bool has_maintenance(const Entity& entity) {
   );
 };
 
-bool moves_items(const Entity& entity) {
+bool moves_items(const Entity& entity)
+{
   return std::visit(
-    [](const auto& value) {
+    [](const auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
       return MovesItems<T>;
     },
@@ -878,37 +1034,48 @@ bool moves_items(const Entity& entity) {
   );
 }
 
-std::optional<ItemType> entity_to_item(const Entity& entity) {
+std::optional<ItemType> entity_to_item(const Entity& entity)
+{
   return std::visit(
     overloaded{
-      [](const Player&) -> std::optional<ItemType> {
+      [](const Player&) -> std::optional<ItemType>
+      {
         return std::nullopt;
       },
-      [](const Block&) -> std::optional<ItemType> {
+      [](const Block&) -> std::optional<ItemType>
+      {
         return {ITEM_BLOCK};
       },
-      [](const Storage&) -> std::optional<ItemType> {
+      [](const Storage&) -> std::optional<ItemType>
+      {
         return {ITEM_STORAGE};
       },
-      [](const Conveyor&) -> std::optional<ItemType> {
+      [](const Conveyor&) -> std::optional<ItemType>
+      {
         return {ITEM_CONVEYOR};
       },
-      [](const Item&) -> std::optional<ItemType> {
+      [](const Item&) -> std::optional<ItemType>
+      {
         return std::nullopt;
       },
-      [](const WorldTunnel&) -> std::optional<ItemType> {
+      [](const WorldTunnel&) -> std::optional<ItemType>
+      {
         return std::nullopt;
       },
-      [](const ResourceMessageSender&) -> std::optional<ItemType> {
+      [](const ResourceMessageSender&) -> std::optional<ItemType>
+      {
         return std::nullopt;
       },
-      [](const ResourceMessageReceiver&) -> std::optional<ItemType> {
+      [](const ResourceMessageReceiver&) -> std::optional<ItemType>
+      {
         return std::nullopt;
       },
-      [](const Assembler&) -> std::optional<ItemType> {
+      [](const Assembler&) -> std::optional<ItemType>
+      {
         return {ITEM_ASSEMBLER};
       },
-      [](const Balancer&) -> std::optional<ItemType> {
+      [](const Balancer&) -> std::optional<ItemType>
+      {
         return {ITEM_BALANCER};
       }
     },
@@ -916,8 +1083,10 @@ std::optional<ItemType> entity_to_item(const Entity& entity) {
   );
 }
 
-std::optional<Entity> entity_from_item(ItemType item) {
-  switch (item) {
+std::optional<Entity> entity_from_item(ItemType item)
+{
+  switch (item)
+  {
     case ITEM_BLOCK:
       return {{.data = Block{}}};
     case ITEM_STORAGE:
@@ -953,40 +1122,51 @@ std::optional<Entity> entity_from_item(ItemType item) {
   ASSERT(false, "invalid item type: %d\n", i32(item));
 }
 
-TextureType get_texture_type(const Entity& entity) {
+TextureType get_texture_type(const Entity& entity)
+{
   return std::visit(
     overloaded{
-      [](const Player&) {
+      [](const Player&)
+      {
         return TEXTURE_PLAYER;
       },
-      [](const Block&) {
+      [](const Block&)
+      {
         return TEXTURE_BLOCK;
       },
-      [](const Storage&) {
+      [](const Storage&)
+      {
         return TEXTURE_STORAGE;
       },
-      [](const Conveyor&) {
+      [](const Conveyor&)
+      {
         return TEXTURE_CONVEYOR;
       },
-      [](const Item&) -> TextureType {
+      [](const Item&) -> TextureType
+      {
         ASSERT(
           false,
           "the item entity does not have a render rect, use its items render rect instead"
         );
       },
-      [](const WorldTunnel&) {
+      [](const WorldTunnel&)
+      {
         return TEXTURE_WORLD_TUNNEL;
       },
-      [](const ResourceMessageSender&) {
+      [](const ResourceMessageSender&)
+      {
         return TEXTURE_MESSAGE_SENDER;
       },
-      [](const ResourceMessageReceiver&) {
+      [](const ResourceMessageReceiver&)
+      {
         return TEXTURE_MESSAGE_RECEIVER;
       },
-      [](const Assembler&) {
+      [](const Assembler&)
+      {
         return TEXTURE_ASSEMBLER;
       },
-      [](const Balancer&) {
+      [](const Balancer&)
+      {
         return TEXTURE_BALANCER;
       },
     },
@@ -994,13 +1174,18 @@ TextureType get_texture_type(const Entity& entity) {
   );
 }
 
-Direction* get_rotation(Entity& entity) {
+Direction* get_rotation(Entity& entity)
+{
   return std::visit(
-    [](auto& value) -> Direction* {
+    [](auto& value) -> Direction*
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (Rotatable<T>) {
+      if constexpr (Rotatable<T>)
+      {
         return &value.rotation;
-      } else {
+      }
+      else
+      {
         return nullptr;
       }
     },
@@ -1008,19 +1193,24 @@ Direction* get_rotation(Entity& entity) {
   );
 }
 
-Direction* get_rotation(EntityStore& store, EntityId id) {
+Direction* get_rotation(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return get_rotation(*entity);
   }
   return nullptr;
 }
 
-std::optional<f32> get_break_time(Entity& entity) {
+std::optional<f32> get_break_time(Entity& entity)
+{
   return std::visit(
-    [](auto& value) -> std::optional<f32> {
+    [](auto& value) -> std::optional<f32>
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (Breakable<T>) {
+      if constexpr (Breakable<T>)
+      {
         return {value.BREAK_TIME};
       }
       return std::nullopt;
@@ -1029,21 +1219,28 @@ std::optional<f32> get_break_time(Entity& entity) {
   );
 }
 
-std::optional<f32> get_break_time(EntityStore& store, EntityId id) {
+std::optional<f32> get_break_time(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return get_break_time(*entity);
   }
   return std::nullopt;
 }
 
-std::vector<ItemSlot>* get_inventory(Entity& entity) {
+std::vector<ItemSlot>* get_inventory(Entity& entity)
+{
   return std::visit(
-    [](auto& value) -> std::vector<ItemSlot>* {
+    [](auto& value) -> std::vector<ItemSlot>*
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (HasInventory<T>) {
+      if constexpr (HasInventory<T>)
+      {
         return &value.inventory;
-      } else {
+      }
+      else
+      {
         return nullptr;
       }
     },
@@ -1051,21 +1248,28 @@ std::vector<ItemSlot>* get_inventory(Entity& entity) {
   );
 }
 
-std::vector<ItemSlot>* get_inventory(EntityStore& store, EntityId id) {
+std::vector<ItemSlot>* get_inventory(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return get_inventory(*entity);
   }
   return nullptr;
 }
 
-std::tuple<Maintenance*, std::span<const Maintenance>> get_maintenance(Entity& entity) {
+std::tuple<Maintenance*, std::span<const Maintenance>> get_maintenance(Entity& entity)
+{
   return std::visit(
-    [](auto& value) -> std::tuple<Maintenance*, std::span<const Maintenance>> {
+    [](auto& value) -> std::tuple<Maintenance*, std::span<const Maintenance>>
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (HasMaintenance<T>) {
+      if constexpr (HasMaintenance<T>)
+      {
         return {&value.maintenance, value.POSSIBLE_MAINTENANCE};
-      } else {
+      }
+      else
+      {
         return {nullptr, {}};
       }
     },
@@ -1074,19 +1278,24 @@ std::tuple<Maintenance*, std::span<const Maintenance>> get_maintenance(Entity& e
 }
 
 std::tuple<Maintenance*, std::span<const Maintenance>>
-get_maintenance(EntityStore& store, EntityId id) {
+get_maintenance(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return get_maintenance(*entity);
   }
   return {nullptr, {}};
 }
 
-OutputsItemsProperties get_outputs_items_properties(Entity& entity) {
+OutputsItemsProperties get_outputs_items_properties(Entity& entity)
+{
   return std::visit(
-    [](auto& value) -> OutputsItemsProperties {
+    [](auto& value) -> OutputsItemsProperties
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (OutputsItems<T>) {
+      if constexpr (OutputsItems<T>)
+      {
         return {
           .output_sides            = T::OUTPUT_SIDES,
           .output_rate             = T::OUTPUT_RATE,
@@ -1099,44 +1308,55 @@ OutputsItemsProperties get_outputs_items_properties(Entity& entity) {
   );
 }
 
-OutputsItemsProperties get_outputs_items_properties(EntityStore& store, EntityId id) {
+OutputsItemsProperties get_outputs_items_properties(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return get_outputs_items_properties(*entity);
   }
   return {};
 }
 
-vec2 get_dims(const Entity& entity) {
+vec2 get_dims(const Entity& entity)
+{
   return std::visit(
-    [](const auto& value) -> vec2 {
+    [](const auto& value) -> vec2
+    {
       return value.DIMS;
     },
     entity.data
   );
 }
 
-vec2 get_dims(EntityStore& store, EntityId id) {
+vec2 get_dims(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return get_dims(*entity);
   }
   return {};
 }
 
-Rectangle get_rect(Entity& entity) {
+Rectangle get_rect(Entity& entity)
+{
   Direction rotation = DIR_UP;
-  if (auto* rot = get_rotation(entity)) {
+  if (auto* rot = get_rotation(entity))
+  {
     rotation = *rot;
   }
   return rect(entity.pos, get_dims(entity), rotation);
 }
 
-MovesItemsProperties get_moves_items_properties(Entity& entity) {
+MovesItemsProperties get_moves_items_properties(Entity& entity)
+{
   return std::visit(
-    [&](auto& value) -> MovesItemsProperties {
+    [&](auto& value) -> MovesItemsProperties
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (MovesItems<T>) {
+      if constexpr (MovesItems<T>)
+      {
         return {
           .items = MoveItems(value.conveyor_items[0].data(), value.conveyor_items.size()),
           .from  = value.moves_from,
@@ -1148,26 +1368,34 @@ MovesItemsProperties get_moves_items_properties(Entity& entity) {
   );
 }
 
-MovesItemsProperties get_moves_items_properties(EntityStore& store, EntityId id) {
+MovesItemsProperties get_moves_items_properties(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return get_moves_items_properties(*entity);
   }
   return {};
 }
 
-void render_entities(EntityStore& store, World world, const AssetManager& assets) {
+void render_entities(EntityStore& store, World world, const AssetManager& assets)
+{
   static constexpr f32 ON_CONVEYOR_SCALE = 0.375f;
 
-  for (auto& entity : store) {
-    if (entity.world != world) {
+  for (auto& entity : store)
+  {
+    if (entity.world != world)
+    {
       continue;
     }
 
     const Texture2D* texture{};
-    if (auto* item = get_data<Item>(entity)) {
+    if (auto* item = get_data<Item>(entity))
+    {
       texture = &assets.textures[get_texture_type(item->slot.type)];
-    } else {
+    }
+    else
+    {
       texture = &assets.textures[get_texture_type(entity)];
     }
     // TODO: this kind of breaks drawing item entities
@@ -1176,11 +1404,14 @@ void render_entities(EntityStore& store, World world, const AssetManager& assets
     vec2 source_dims = dims;
 
     // TODO: probably it would be better to just suck it up, and draw all the variants
-    if (auto* conveyor = get_data<Conveyor>(entity)) {
+    if (auto* conveyor = get_data<Conveyor>(entity))
+    {
       bool is_corner = conveyor->to != opposite_direction(conveyor->rotation);
-      if (is_corner) {
+      if (is_corner)
+      {
         bool flip = conveyor->to == next_direction(conveyor->rotation);
-        if (flip) {
+        if (flip)
+        {
           source_dims.x *= -1;
         }
         source_pos = vec2{conveyor->DIMS.x * GRID_DIMS.x, 0};
@@ -1197,23 +1428,28 @@ void render_entities(EntityStore& store, World world, const AssetManager& assets
 
     auto origin = vec2_to_raylib(GRID_DIMS * 0.5f);
 
-    if (is<Player>(entity)) {
+    if (is<Player>(entity))
+    {
       auto actual_pos = player_actual_pos(entity);
       dest_rect.x     = actual_pos.x * GRID_DIMS.x + (GRID_DIMS.x * 0.5f);
       dest_rect.y     = actual_pos.y * GRID_DIMS.y + (GRID_DIMS.y * 0.5f);
     }
 
     f32 rotation = 0;
-    if (auto* rot = get_rotation(entity)) {
+    if (auto* rot = get_rotation(entity))
+    {
       rotation = rotation_degrees(*rot);
     }
 
     DrawTexturePro(*texture, source_rect, dest_rect, origin, rotation, WHITE);
 
-    if (auto* conveyor = get_data<Conveyor>(entity)) {
-      for (u32 i = 0; i < CONVEYOR_THROUGHPUT; ++i) {
+    if (auto* conveyor = get_data<Conveyor>(entity))
+    {
+      for (u32 i = 0; i < CONVEYOR_THROUGHPUT; ++i)
+      {
         auto& item = conveyor->conveyor_items[0][i];
-        if (item.slot) {
+        if (item.slot)
+        {
           auto& on_texture  = assets.textures[get_texture_type(item.slot.type)];
           vec2 on_dims      = dims_from_texture(on_texture);
           Vector2 on_origin = vec2_to_raylib(on_dims) * 0.5f * ON_CONVEYOR_SCALE;
@@ -1227,11 +1463,14 @@ void render_entities(EntityStore& store, World world, const AssetManager& assets
             .height = on_dims.y * ON_CONVEYOR_SCALE,
           };
 
-          if (item.t < 0.5f) {
+          if (item.t < 0.5f)
+          {
             f32 t = 0.5f - item.t;
             on_dest_rect.x += (direction_to_vec2(conveyor->rotation).x * t) * GRID_DIMS.x;
             on_dest_rect.y += (direction_to_vec2(conveyor->rotation).y * t) * GRID_DIMS.y;
-          } else {
+          }
+          else
+          {
             f32 t = item.t - 0.5f;
             on_dest_rect.x += (direction_to_vec2(conveyor->to).x * t) * GRID_DIMS.x;
             on_dest_rect.y += (direction_to_vec2(conveyor->to).y * t) * GRID_DIMS.y;
@@ -1244,31 +1483,40 @@ void render_entities(EntityStore& store, World world, const AssetManager& assets
   }
 }
 
-vec2 mover_to_pos(Entity& entity, u32 cell_idx) {
+vec2 mover_to_pos(Entity& entity, u32 cell_idx)
+{
   ASSERT_NO_MSG(moves_items(entity));
-  if (auto* conveyor = get_data<Conveyor>(entity)) {
+  if (auto* conveyor = get_data<Conveyor>(entity))
+  {
     ASSERT(cell_idx == 0, "invalid cell_idx: {}", cell_idx);
     return entity.pos + direction_to_vec2(conveyor->to);
-  } else if (auto* balancer = get_data<Balancer>(entity)) {
+  }
+  else if (auto* balancer = get_data<Balancer>(entity))
+  {
     ASSERT(cell_idx < balancer->moves_from.size(), "invalid cell_idx: {}", cell_idx);
     return balancer->moves_from[cell_idx] + (direction_to_vec2(balancer->rotation) * 2);
   }
   ASSERT(false, "entity with MovesItems of unknown type");
 }
 
-vec2 mover_cell_pos(Entity& entity, u32 cell_idx) {
+vec2 mover_cell_pos(Entity& entity, u32 cell_idx)
+{
   ASSERT_NO_MSG(moves_items(entity));
-  if (is<Conveyor>(entity)) {
+  if (is<Conveyor>(entity))
+  {
     ASSERT(cell_idx == 0, "invalid cell_idx: {}", cell_idx);
     return entity.pos;
-  } else if (auto* balancer = get_data<Balancer>(entity)) {
+  }
+  else if (auto* balancer = get_data<Balancer>(entity))
+  {
     ASSERT(cell_idx < balancer->moves_from.size(), "invalid cell_idx: {}", cell_idx);
     return balancer->moves_from[cell_idx] + direction_to_vec2(balancer->rotation);
   }
   ASSERT(false, "entity with MovesItems of unknown type");
 }
 
-bool mover_points_to(Entity& mover, u32 cell_idx, Entity& points_to) {
+bool mover_points_to(Entity& mover, u32 cell_idx, Entity& points_to)
+{
   auto to_rect        = rect_from_vec2x2(mover_to_pos(mover, cell_idx), {1, 1});
   auto points_to_rect = get_rect(points_to);
   bool same_world     = mover.world == points_to.world;
@@ -1280,7 +1528,8 @@ bool mover_points_to(Entity& mover, u32 cell_idx, Entity& points_to) {
   return same_world && x_in_range && y_in_range;
 }
 
-bool mover_points_from(Entity& mover, u32 cell_idx, Entity& points_from) {
+bool mover_points_from(Entity& mover, u32 cell_idx, Entity& points_from)
+{
   auto props            = get_moves_items_properties(mover);
   auto from_rect        = rect_from_vec2x2(props.from[cell_idx], {1, 1});
   auto points_from_rect = get_rect(points_from);
@@ -1293,16 +1542,22 @@ bool mover_points_from(Entity& mover, u32 cell_idx, Entity& points_from) {
   return same_world && x_in_range && y_in_range;
 }
 
-u32 mover_choose_lane_idx(Entity& mover, u32 cell_idx) {
+u32 mover_choose_lane_idx(Entity& mover, u32 cell_idx)
+{
   ASSERT_NO_MSG(moves_items(mover));
-  if (is<Conveyor>(mover)) {
+  if (is<Conveyor>(mover))
+  {
     ASSERT(cell_idx == 0, "invalid cell_idx: {}", cell_idx);
     return 0;
-  } else if (auto* balancer = get_data<Balancer>(mover)) {
+  }
+  else if (auto* balancer = get_data<Balancer>(mover))
+  {
     ASSERT(cell_idx < balancer->last_lane.size(), "invalid cell_idx: {}", cell_idx);
     u32 lane = balancer->last_lane[cell_idx];
-    for (u32 i = 0; i < CONVEYOR_THROUGHPUT; ++i) {
-      if (!balancer->conveyor_items[lane][i].slot) {
+    for (u32 i = 0; i < CONVEYOR_THROUGHPUT; ++i)
+    {
+      if (!balancer->conveyor_items[lane][i].slot)
+      {
         return lane;
       }
     }
@@ -1311,12 +1566,16 @@ u32 mover_choose_lane_idx(Entity& mover, u32 cell_idx) {
   ASSERT(false, "entity with MovesItems of unknown type");
 }
 
-void mover_update_lane_idx(Entity& mover, u32 cell_idx) {
+void mover_update_lane_idx(Entity& mover, u32 cell_idx)
+{
   ASSERT_NO_MSG(moves_items(mover));
-  if (is<Conveyor>(mover)) {
+  if (is<Conveyor>(mover))
+  {
     ASSERT(cell_idx == 0, "invalid cell_idx: {}", cell_idx);
     return;
-  } else if (auto* balancer = get_data<Balancer>(mover)) {
+  }
+  else if (auto* balancer = get_data<Balancer>(mover))
+  {
     ASSERT(cell_idx < balancer->last_lane.size(), "invalid cell_idx: {}", cell_idx);
     balancer->last_lane[cell_idx] = 1 - balancer->last_lane[cell_idx];
     return;
@@ -1324,11 +1583,13 @@ void mover_update_lane_idx(Entity& mover, u32 cell_idx) {
   ASSERT(false, "entity with MovesItems of unknown type");
 }
 
-vec2 player_actual_pos(Entity& entity) {
+vec2 player_actual_pos(Entity& entity)
+{
   vec2 pos     = entity.pos;
   auto* player = get_data<Player>(entity);
   ASSERT_NO_MSG(player);
-  if (player->current_movement) {
+  if (player->current_movement)
+  {
     auto& movement = *player->current_movement;
     vec2 move_dir  = direction_to_vec2(movement.direction);
     pos += move_dir * (movement.t / PLAYER_MOVE_ACTION_DURATION);
@@ -1336,7 +1597,8 @@ vec2 player_actual_pos(Entity& entity) {
   return pos;
 }
 
-void pre_place_hook(EntityStore& store, Entity& entity, Conveyor& conveyor) {
+void pre_place_hook(EntityStore& store, Entity& entity, Conveyor& conveyor)
+{
   // TODO: this is kind of weird, but i dont know what else to do
   conveyor.to       = conveyor.rotation;
   conveyor.rotation = opposite_direction(conveyor.to);
@@ -1347,17 +1609,21 @@ void pre_place_hook(EntityStore& store, Entity& entity, Conveyor& conveyor) {
     opposite_direction(conveyor.to),
   };
 
-  for (auto dir : side_directions) {
+  for (auto dir : side_directions)
+  {
     auto neighbour_pos = entity.pos + direction_to_vec2(dir);
     auto* neighbour    = get_entity_at_pos(store, entity.world, neighbour_pos, Conveyor::DIMS);
-    if (!neighbour) {
+    if (!neighbour)
+    {
       continue;
     }
     auto* neighbour_conveyor = get_data<Conveyor>(*neighbour);
-    if (!neighbour_conveyor) {
+    if (!neighbour_conveyor)
+    {
       continue;
     }
-    if (mover_points_to(*neighbour, 0, entity)) {
+    if (mover_points_to(*neighbour, 0, entity))
+    {
       conveyor.rotation = opposite_direction(neighbour_conveyor->to);
     }
   }
@@ -1365,9 +1631,11 @@ void pre_place_hook(EntityStore& store, Entity& entity, Conveyor& conveyor) {
   conveyor.moves_from[0] = entity.pos + direction_to_vec2(conveyor.rotation);
 }
 
-void pre_place_hook(EntityStore&, Entity& entity, Balancer& balancer) {
+void pre_place_hook(EntityStore&, Entity& entity, Balancer& balancer)
+{
   // TODO: i dont really like this
-  switch (balancer.rotation) {
+  switch (balancer.rotation)
+  {
     case DIR_UP:
       balancer.moves_from = {
         {{entity.pos.x, entity.pos.y + 1}, {entity.pos.x + 1, entity.pos.y + 1}}
@@ -1391,11 +1659,14 @@ void pre_place_hook(EntityStore&, Entity& entity, Balancer& balancer) {
   }
 }
 
-void pre_place_hook(EntityStore& store, Entity& entity) {
+void pre_place_hook(EntityStore& store, Entity& entity)
+{
   std::visit(
-    [&](auto& value) {
+    [&](auto& value)
+    {
       using T = std::decay_t<decltype(value)>;
-      if constexpr (HasPrePlaceHook<T>) {
+      if constexpr (HasPrePlaceHook<T>)
+      {
         pre_place_hook(store, entity, value);
       }
     },

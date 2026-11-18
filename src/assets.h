@@ -5,7 +5,8 @@
 
 #include "raylib.h"
 
-enum TextureType {
+enum TextureType
+{
   TEXTURE_PLAYER,
   TEXTURE_BLOCK,
   TEXTURE_BLOCK_ITEM,
@@ -44,7 +45,8 @@ enum TextureType {
 
 std::string_view get_texture_path(TextureType texture);
 
-struct AssetManager {
+struct AssetManager
+{
   std::array<Texture2D, TEXTURE_COUNT> textures{};
 };
 

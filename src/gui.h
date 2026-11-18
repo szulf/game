@@ -7,7 +7,8 @@
 #include "assets.h"
 #include "entity.h"
 
-namespace gui {
+namespace gui
+{
 
 bool item_slot(
   const AssetManager& assets,

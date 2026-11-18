@@ -6,7 +6,8 @@
 #include "ui.h"
 #include "entity.h"
 
-struct Editor {
+struct Editor
+{
   World current_world{};
   u32 selected_placeable_idx{};
   EntityId selected_entity_id{};
@@ -14,7 +15,8 @@ struct Editor {
   ItemSlotIdx selected_inventory_edit_slot{};
 };
 
-struct EditorUpdateResult {
+struct EditorUpdateResult
+{
   EntityId player_id{};
   EntityId resource_message_receiver_id{};
 };
@@ -22,7 +24,8 @@ struct EditorUpdateResult {
 EditorUpdateResult
 editor_update(Editor& editor, EntityStore& store, const Input& input, const vec2& mouse_world_pos);
 
-struct EditorGUIResult {
+struct EditorGUIResult
+{
   bool save_requested{};
 };
 

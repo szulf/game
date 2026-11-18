@@ -22,16 +22,21 @@ static constexpr u16 U16_MAX = std::numeric_limits<u16>::max();
 static constexpr f32 F32_MAX = std::numeric_limits<f32>::max();
 
 #define ASSERT_NO_MSG(expr)                                                                        \
-  do {                                                                                             \
-    if (!(expr)) {                                                                                 \
+  do                                                                                               \
+  {                                                                                                \
+    if (!(expr))                                                                                   \
+    {                                                                                              \
       std::println("Assertion ({}:{}) failed on expression: '{}'\n", __FILE__, __LINE__, #expr);   \
       std::abort();                                                                                \
     }                                                                                              \
-  } while (false)
+  }                                                                                                \
+  while (false)
 
 #define ASSERT(expr, ...)                                                                          \
-  do {                                                                                             \
-    if (!(expr)) {                                                                                 \
+  do                                                                                               \
+  {                                                                                                \
+    if (!(expr))                                                                                   \
+    {                                                                                              \
       std::println(                                                                                \
         "Assertion ({}:{}) failed on expression: '{}' with message:\n",                            \
         __FILE__,                                                                                  \
@@ -42,11 +47,13 @@ static constexpr f32 F32_MAX = std::numeric_limits<f32>::max();
       std::println("\n");                                                                          \
       std::abort();                                                                                \
     }                                                                                              \
-  } while (false)
+  }                                                                                                \
+  while (false)
 
 // NOTE: for std::visit
 template <typename... Ts>
-struct overloaded : Ts... {
+struct overloaded : Ts...
+{
   using Ts::operator()...;
 };
 template <typename... Ts>

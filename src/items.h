@@ -7,7 +7,8 @@
 #include "core.h"
 #include "assets.h"
 
-enum ItemType {
+enum ItemType
+{
   // NOTE: requestable items
   ITEM_COPPER,
   // TODO: make plastic not requestable, but instead made from oil?
@@ -55,7 +56,8 @@ static constexpr std::array REQUESTABLE_ITEMS = std::to_array<ItemType>({
   ITEM_SILICON_WAFER,
 });
 
-enum ItemSlotFlag {
+enum ItemSlotFlag
+{
   ITEM_SLOT_HAND_INPUT     = 1 << 0,
   ITEM_SLOT_HAND_OUTPUT    = 1 << 1,
   ITEM_SLOT_MACHINE_INPUT  = 1 << 2,
@@ -73,7 +75,8 @@ static constexpr ItemSlotFlags ITEM_SLOT_FLAGS_ALL =
 
 // TODO: do i want to destroy items when they reach max damage?
 
-struct ItemSlot {
+struct ItemSlot
+{
   ItemSlotFlags flags = ITEM_SLOT_FLAGS_ALL;
   ItemType type{};
   u32 count{};
@@ -81,7 +84,8 @@ struct ItemSlot {
   u32 damage{};
   bool locked{};
 
-  explicit inline operator bool() const {
+  explicit inline operator bool() const
+  {
     return count > 0;
   }
 };
@@ -89,7 +93,8 @@ struct ItemSlot {
 TextureType get_texture_type(ItemType item);
 std::string_view get_item_name(ItemType item);
 
-struct ItemInfo {
+struct ItemInfo
+{
   u32 max_count{};
   bool has_durability{};
   // NOTE: used only when has_durability == true
@@ -105,7 +110,8 @@ void clear_slot(ItemSlot& slot);
 void swap_slots(ItemSlot& a, ItemSlot& b);
 void swap_slot_flags(std::span<ItemSlot> inventory);
 
-enum ItemTransferMode {
+enum ItemTransferMode
+{
   ITEM_TRANSFER_HAND,
   ITEM_TRANSFER_MACHINE,
 

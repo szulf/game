@@ -2,8 +2,10 @@
 
 #include "core.h"
 
-std::string_view get_texture_path(TextureType texture) {
-  switch (texture) {
+std::string_view get_texture_path(TextureType texture)
+{
+  switch (texture)
+  {
     case TEXTURE_PLAYER:
       return "assets/player.png";
     case TEXTURE_BLOCK:
@@ -74,8 +76,10 @@ std::string_view get_texture_path(TextureType texture) {
   ASSERT_NO_MSG(false);
 }
 
-void load_textures(AssetManager& assets) {
-  for (u32 i = 0; i < TEXTURE_COUNT; ++i) {
+void load_textures(AssetManager& assets)
+{
+  for (u32 i = 0; i < TEXTURE_COUNT; ++i)
+  {
     assets.textures[i] = LoadTexture(get_texture_path(TextureType(i)).data());
   }
 }

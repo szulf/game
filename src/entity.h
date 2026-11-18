@@ -37,13 +37,15 @@ concept OutputsItems = HasInventory<T> && requires(T t) {
   t.item_output_accumulator;
 };
 
-struct OutputsItemsProperties {
+struct OutputsItemsProperties
+{
   std::span<const Directions> output_sides{};
   f32 output_rate{};
   f32* item_output_accumulator{};
 };
 
-struct ConveyorItem {
+struct ConveyorItem
+{
   ItemSlot slot{};
   // NOTE: value in range [0; 1] that indicates how far along an item is
   f32 t{};
@@ -63,11 +65,13 @@ concept MovesItems = requires(T t, const vec2& pos) {
 
 using MoveItems =
   std::mdspan<ConveyorItem, std::extents<std::size_t, std::dynamic_extent, CONVEYOR_THROUGHPUT>>;
-struct MovesItemsProperties {
+struct MovesItemsProperties
+{
   MoveItems items{};
   std::span<const vec2> from{};
 
-  inline explicit operator bool() const {
+  inline explicit operator bool() const
+  {
     return !from.empty();
   }
 };
@@ -80,39 +84,46 @@ concept HasPrePlaceHook =
   requires(EntityStore& store, Entity& entity, T t) { pre_place_hook(store, entity, t); };
 
 // NOTE: i dont think i will have more than U16_MAX(65'536) entities
-struct EntityId {
+struct EntityId
+{
   u16 idx{};
   u16 gen{};
 
-  inline bool operator==(EntityId other) const {
+  inline bool operator==(EntityId other) const
+  {
     return idx == other.idx && gen == other.gen;
   }
 
-  explicit inline operator bool() const {
+  explicit inline operator bool() const
+  {
     return idx != 0;
   }
 };
 
 static constexpr EntityId NULL_ENTITY = {0, 0};
 
-enum EventType {
+enum EventType
+{
   EVENT_PLAYER_COLLIDED,
 };
 
 // TODO: can i somehow use Events as a std::variant?
 // i would still need to keep EventType for listen()
 // (or just pass the EventType as a template)
-struct Event {
+struct Event
+{
   EventType type{};
   // NOTE: PLAYER_COLLIDED
   EntityId entity{};
 };
 
-struct ItemSlotIdx {
+struct ItemSlotIdx
+{
   EntityId entity{};
   u32 slot_idx{};
 
-  explicit inline operator bool() const {
+  explicit inline operator bool() const
+  {
     return bool(entity);
   }
 };
@@ -121,14 +132,16 @@ static constexpr u32 PLAYER_INVENTORY_SIZE = 16;
 
 static constexpr f32 PLAYER_MOVE_ACTION_DURATION = 0.15f;
 
-struct MovementAction {
+struct MovementAction
+{
   Direction direction{};
   f32 t{};
   // TODO: i dont really like keeping a std::vector here, but i dont know what else to do
   std::vector<Event> collision_events;
 };
 
-struct Player {
+struct Player
+{
   static constexpr vec2 DIMS = {1, 1};
 
   std::vector<ItemSlot> inventory = std::vector<ItemSlot>(
@@ -146,13 +159,15 @@ struct Player {
 };
 static_assert(HasInventory<Player>);
 
-struct Block {
+struct Block
+{
   static constexpr vec2 DIMS = {1, 1};
 };
 
 static constexpr u32 STORAGE_INVENTORY_SIZE = 32;
 
-struct Storage {
+struct Storage
+{
   static constexpr vec2 DIMS = {1, 1};
 
   static constexpr f32 BREAK_TIME = 0.5f;
@@ -169,7 +184,8 @@ static_assert(Breakable<Storage>);
 static_assert(OutputsItems<Storage>);
 static_assert(HasInventory<Storage>);
 
-struct Conveyor {
+struct Conveyor
+{
   static constexpr vec2 DIMS = {1, 1};
 
   static constexpr f32 BREAK_TIME = 0.2f;
@@ -186,13 +202,15 @@ static_assert(Breakable<Conveyor>);
 static_assert(Rotatable<Conveyor>);
 static_assert(MovesItems<Conveyor>);
 
-struct Item {
+struct Item
+{
   static constexpr vec2 DIMS = {1, 1};
 
   ItemSlot slot{};
 };
 
-enum World {
+enum World
+{
   WORLD_MAIN,
   WORLD_MESSAGING,
   WORLD_STORAGE,
@@ -202,7 +220,8 @@ enum World {
 
 std::string_view world_to_string(World world);
 
-struct WorldTunnel {
+struct WorldTunnel
+{
   static constexpr vec2 DIMS = {1, 1};
 
   static constexpr std::array<Directions, 1> OUTPUT_SIDES = {
@@ -244,13 +263,15 @@ concept MaintenanceHasMiniGame = requires(
 
 static constexpr vec2 MAINTENANCE_MINIGAME_DIMS = {256, 256};
 
-struct Cogwheel {
+struct Cogwheel
+{
   vec2 pos{};
   f32 radius{};
   Color color{};
 };
 
-struct LubricationPoint {
+struct LubricationPoint
+{
   vec2 dims{};
   vec2 pos{};
   Color color{};
@@ -261,7 +282,8 @@ struct LubricationPoint {
   f32 progress{};
 };
 
-struct MaintenanceLubrication {
+struct MaintenanceLubrication
+{
   static constexpr std::string_view NAME = "lubrication";
   static constexpr ItemType FIX_ITEM     = ITEM_LUBRICANT_CAN;
   vec2 window_offset{};
@@ -282,7 +304,8 @@ void maintenance_render_minigame(
 
 static_assert(MaintenanceHasMiniGame<MaintenanceLubrication>);
 
-struct DirtyRect {
+struct DirtyRect
+{
   Rectangle area{};
   // NOTE: value in range [0; 1] that indicates how clean it is
   // 0 -> dirty
@@ -290,7 +313,8 @@ struct DirtyRect {
   f32 progress{};
 };
 
-struct MaintenanceCleaning {
+struct MaintenanceCleaning
+{
   static constexpr std::string_view NAME = "cleaning";
   static constexpr ItemType FIX_ITEM     = ITEM_BRUSH;
   vec2 window_offset{};
@@ -313,14 +337,16 @@ void maintenance_render_minigame(
 
 static_assert(MaintenanceHasMiniGame<MaintenanceCleaning>);
 
-enum ComponentSlotType {
+enum ComponentSlotType
+{
   COMPONENT_SLOT_BROKEN,
   COMPONENT_SLOT_FIXED,
   COMPONENT_SLOT_MACHINE,
   COMPONENT_SLOT_COUNT,
 };
 
-struct Component {
+struct Component
+{
   static constexpr vec2 DIMS = {64, 64};
 
   ComponentSlotType slot{};
@@ -328,12 +354,14 @@ struct Component {
   bool dragging{};
 };
 
-struct ComponentSlot {
+struct ComponentSlot
+{
   static constexpr vec2 DIMS = Component::DIMS + vec2{8, 8};
   vec2 pos{};
 };
 
-struct MaintenanceComponentReplacement {
+struct MaintenanceComponentReplacement
+{
   static constexpr std::string_view NAME = "component_replacement";
   static constexpr ItemType FIX_ITEM     = ITEM_SPARE_PARTS;
   vec2 window_offset{};
@@ -355,7 +383,8 @@ void maintenance_render_minigame(
 
 static_assert(MaintenanceHasMiniGame<MaintenanceComponentReplacement>);
 
-struct MaintenanceCalibration {
+struct MaintenanceCalibration
+{
   static constexpr std::string_view NAME = "calibration";
   static constexpr ItemType FIX_ITEM     = ITEM_CALIBRATOR;
   vec2 window_offset{};
@@ -381,7 +410,8 @@ void maintenance_render_minigame(
 
 static_assert(MaintenanceHasMiniGame<MaintenanceCalibration>);
 
-struct MaintenanceMessagingSystem {
+struct MaintenanceMessagingSystem
+{
   static constexpr std::string_view NAME = "messaging_system";
   static constexpr ItemType FIX_ITEM     = ITEM_COMMUNICATION_COMPONENT;
 };
@@ -412,14 +442,16 @@ void maintenance_render_minigame(
 
 static constexpr u32 REQUESTED_ITEMS_MULTIPLE = 4;
 
-struct ResourceMessage {
+struct ResourceMessage
+{
   // NOTE: map from ItemType to amount of item requested
   std::array<u32, REQUESTABLE_ITEMS.size()> requested_items{};
   u64 arrival_time{};
   u32 batch_number{};
 };
 
-struct ResourceMessageQueue {
+struct ResourceMessageQueue
+{
   std::vector<ResourceMessage> msgs{};
 };
 
@@ -428,12 +460,14 @@ std::span<ResourceMessage> get_last_resource_message_batch(ResourceMessageQueue&
 void add_resource_message(ResourceMessageQueue& queue, ResourceMessage& msg, u64 game_time);
 void remove_resource_message(ResourceMessageQueue& queue, u32 idx);
 
-enum ResourceMessageSenderPage {
+enum ResourceMessageSenderPage
+{
   SENDER_PAGE_DISPLAY,
   SENDER_PAGE_CREATE,
 };
 
-struct ResourceMessageSender {
+struct ResourceMessageSender
+{
   static constexpr vec2 DIMS = {1, 1};
 
   static constexpr std::array POSSIBLE_MAINTENANCE = std::to_array<Maintenance>({
@@ -450,7 +484,8 @@ struct ResourceMessageSender {
 };
 static_assert(HasMaintenance<ResourceMessageSender>);
 
-struct ResourceMessageReceiver {
+struct ResourceMessageReceiver
+{
   static constexpr vec2 DIMS = {3, 2};
 
   static constexpr std::array POSSIBLE_MAINTENANCE = std::to_array<Maintenance>({
@@ -484,7 +519,8 @@ bool resource_message_receiver_empty(const ResourceMessageReceiver& msg_receiver
 
 // NOTE: could potentially have different recipe types for different machines in the future
 // just to have different MAX_INPUT/OUTPUT_SLOTS values, dont think it would be too big of an issue
-struct Recipe {
+struct Recipe
+{
   static constexpr u32 MAX_INPUT_SLOTS  = 4;
   static constexpr u32 MAX_OUTPUT_SLOTS = 2;
 
@@ -496,7 +532,8 @@ struct Recipe {
 
 // TODO: items should not go into inactive inventory slots
 // an inactive inventory slot is a slot that is not used for the currently selected recipe
-struct Assembler {
+struct Assembler
+{
   static constexpr vec2 DIMS = {1, 1};
 
   static constexpr f32 BREAK_TIME = 0.5f;
@@ -521,12 +558,15 @@ struct Assembler {
   u32 selected_recipe_idx{};
   f32 t{};
 
-  constexpr Assembler() {
-    for (u32 i = 0; i < Recipe::MAX_INPUT_SLOTS; ++i) {
+  constexpr Assembler()
+  {
+    for (u32 i = 0; i < Recipe::MAX_INPUT_SLOTS; ++i)
+    {
       auto& slot = inventory[i];
       slot.flags = ITEM_SLOT_FLAGS_INPUT | ITEM_SLOT_HAND_OUTPUT;
     }
-    for (u32 i = Recipe::MAX_INPUT_SLOTS; i < inventory.size(); ++i) {
+    for (u32 i = Recipe::MAX_INPUT_SLOTS; i < inventory.size(); ++i)
+    {
       auto& slot = inventory[i];
       slot.flags = ITEM_SLOT_FLAGS_OUTPUT;
     }
@@ -670,7 +710,8 @@ static_assert(HasInventory<Assembler>);
 ItemSlot& assembler_input_slot(Assembler& assembler, u32 idx);
 ItemSlot& assembler_output_slot(Assembler& assembler, u32 idx);
 
-struct Balancer {
+struct Balancer
+{
   static constexpr vec2 DIMS = {2, 1};
 
   static constexpr f32 BREAK_TIME = 0.3f;
@@ -701,7 +742,8 @@ using EntityData = std::variant<
   Assembler,
   Balancer>;
 
-struct Entity {
+struct Entity
+{
   EntityId id{};
   vec2 pos{};
   World world{};
@@ -720,17 +762,20 @@ static const std::array PLACEABLE = std::to_array<Entity>({
   {.data = Balancer{}},
 });
 
-struct AddCommand {
+struct AddCommand
+{
   Entity entity{};
 };
 
-struct RemoveCommand {
+struct RemoveCommand
+{
   EntityId id{};
 };
 
 using Command = std::variant<AddCommand, RemoveCommand>;
 
-struct EntityStore {
+struct EntityStore
+{
   // NOTE: stores which idx is free and what generation it previously had
   std::vector<EntityId> free_slots{};
   u16 next_entity_idx{};
@@ -740,22 +785,28 @@ struct EntityStore {
   std::vector<Event> event_bus{};
 };
 
-struct EntityIterator {
+struct EntityIterator
+{
   Entity* curr{};
   Entity* end{};
 
-  EntityIterator& operator++() {
-    do {
+  EntityIterator& operator++()
+  {
+    do
+    {
       ++curr;
-    } while (curr < end && !curr->id);
+    }
+    while (curr < end && !curr->id);
     return *this;
   }
 
-  Entity& operator*() {
+  Entity& operator*()
+  {
     return *curr;
   }
 
-  bool operator!=(const EntityIterator& other) const {
+  bool operator!=(const EntityIterator& other) const
+  {
     return curr != other.curr;
   }
 };
@@ -785,44 +836,54 @@ std::vector<Entity*> get_entities_at_pos(
 );
 void emit(EntityStore& store, const Event& event);
 
-struct EventView {
+struct EventView
+{
   EventType type{};
   std::vector<Event>& event_bus;
 
-  struct Iterator {
+  struct Iterator
+  {
     EventType type{};
     Event* curr{};
     Event* end{};
 
-    Iterator& operator++() {
-      do {
+    Iterator& operator++()
+    {
+      do
+      {
         ++curr;
-      } while (curr < end && curr->type != type);
+      }
+      while (curr < end && curr->type != type);
       return *this;
     }
 
-    Event& operator*() {
+    Event& operator*()
+    {
       return *curr;
     }
 
-    bool operator!=(const Iterator& other) const {
+    bool operator!=(const Iterator& other) const
+    {
       return curr != other.curr;
     }
   };
 
-  Iterator begin() {
+  Iterator begin()
+  {
     Iterator iter{
       .type = type,
       .curr = event_bus.data(),
       .end  = event_bus.data() + event_bus.size(),
     };
-    while (iter.curr < iter.end && iter.curr->type != type) {
+    while (iter.curr < iter.end && iter.curr->type != type)
+    {
       ++iter.curr;
     }
     return iter;
   }
 
-  Iterator end() {
+  Iterator end()
+  {
     Iterator iter{};
     iter.curr = iter.end = event_bus.data() + event_bus.size();
     return iter;
@@ -830,7 +891,8 @@ struct EventView {
 };
 
 // NOTE: usage -> for (auto& event : listen(store, type)) { ... }
-inline EventView listen(EntityStore& store, EventType type) {
+inline EventView listen(EntityStore& store, EventType type)
+{
   return {.type = type, .event_bus = store.event_bus};
 }
 
@@ -850,37 +912,45 @@ std::optional<Entity> entity_from_item(ItemType item);
 TextureType get_texture_type(const Entity& entity);
 
 template <typename T>
-T* get_data(Entity& entity) {
+T* get_data(Entity& entity)
+{
   return std::get_if<T>(&entity.data);
 }
 
 template <typename T>
-T* get_data(EntityStore& store, EntityId id) {
+T* get_data(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return get_data<T>(*entity);
   }
   return nullptr;
 }
 
 template <typename T>
-std::tuple<Entity*, T*> get_entity_and_data(EntityStore& store, EntityId id) {
+std::tuple<Entity*, T*> get_entity_and_data(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return {entity, get_data<T>(*entity)};
   }
   return {nullptr, nullptr};
 }
 
 template <typename T>
-bool is(const Entity& entity) {
+bool is(const Entity& entity)
+{
   return std::holds_alternative<T>(entity.data);
 }
 
 template <typename T>
-bool is(EntityStore& store, EntityId id) {
+bool is(EntityStore& store, EntityId id)
+{
   auto* entity = get_entity(store, id);
-  if (entity) {
+  if (entity)
+  {
     return std::holds_alternative<T>(entity->data);
   }
   return false;
@@ -906,60 +976,84 @@ MovesItemsProperties get_moves_items_properties(EntityStore& store, EntityId id)
 
 // TODO: think about what is the real purpose of this function
 template <typename Func>
-void for_each_active_slot(Entity& entity, Func&& func) {
+void for_each_active_slot(Entity& entity, Func&& func)
+{
   std::visit(
     overloaded{
-      [&](Player& player) {
-        for (auto& slot : player.inventory) {
-          if (slot) {
+      [&](Player& player)
+      {
+        for (auto& slot : player.inventory)
+        {
+          if (slot)
+          {
             func(slot);
           }
         }
       },
       [](Block&) {},
-      [&](Storage& storage) {
-        for (auto& slot : storage.inventory) {
-          if (slot) {
+      [&](Storage& storage)
+      {
+        for (auto& slot : storage.inventory)
+        {
+          if (slot)
+          {
             func(slot);
           }
         }
       },
-      [&](Conveyor& conveyor) {
-        for (auto& item : conveyor.conveyor_items[0]) {
-          if (item.slot) {
+      [&](Conveyor& conveyor)
+      {
+        for (auto& item : conveyor.conveyor_items[0])
+        {
+          if (item.slot)
+          {
             func(item.slot);
           }
         }
       },
-      [](Item&) {
+      [](Item&)
+      {
         // TODO: should i put the item here?
       },
-      [&](WorldTunnel& tunnel) {
-        for (auto& slot : tunnel.inventory) {
-          if (slot) {
+      [&](WorldTunnel& tunnel)
+      {
+        for (auto& slot : tunnel.inventory)
+        {
+          if (slot)
+          {
             func(slot);
           }
         }
       },
       [](ResourceMessageSender&) {},
-      [&](ResourceMessageReceiver& receiver) {
-        for (auto& slot : receiver.inventory) {
-          if (slot) {
+      [&](ResourceMessageReceiver& receiver)
+      {
+        for (auto& slot : receiver.inventory)
+        {
+          if (slot)
+          {
             func(slot);
           }
         }
       },
-      [&](Assembler& assembler) {
-        for (auto& slot : assembler.inventory) {
-          if (slot) {
+      [&](Assembler& assembler)
+      {
+        for (auto& slot : assembler.inventory)
+        {
+          if (slot)
+          {
             func(slot);
           }
         }
       },
-      [&](Balancer& balancer) {
-        for (auto& side : balancer.conveyor_items) {
-          for (auto& item : side) {
-            if (item.slot) {
+      [&](Balancer& balancer)
+      {
+        for (auto& side : balancer.conveyor_items)
+        {
+          for (auto& item : side)
+          {
+            if (item.slot)
+            {
               func(item.slot);
             }
           }
@@ -984,7 +1078,8 @@ vec2 player_actual_pos(Entity& entity);
 void set_conveyor_from_direction(EntityStore& store, Entity& conveyor);
 void set_balancer_moves_from_position(Entity& entity);
 
-inline f32 conveyor_item_max_t(u32 idx) {
+inline f32 conveyor_item_max_t(u32 idx)
+{
   static constexpr f32 ITEM_GAP = 1.0f / CONVEYOR_THROUGHPUT;
   return 1.0f - (idx * ITEM_GAP);
 }

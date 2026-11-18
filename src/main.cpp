@@ -1,6 +1,7 @@
 #include "game.h"
 
-int main() {
+int main()
+{
   State state = {};
   init(state);
 
@@ -8,7 +9,8 @@ int main() {
   f64 accumulator  = 0;
 
   // TODO: replace WindowShouldClose() (a raylib function) to something else?
-  while (!WindowShouldClose()) {
+  while (!WindowShouldClose())
+  {
     f64 new_time   = GetTime();
     f64 frame_time = new_time - current_time;
     current_time   = new_time;
@@ -21,7 +23,8 @@ int main() {
     // or maybe separating the input is better after all
     update_frame(state);
 
-    while (accumulator >= DT) {
+    while (accumulator >= DT)
+    {
       update_tick(state, DT);
       accumulator -= DT;
     }

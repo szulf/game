@@ -15,7 +15,8 @@
 #include "editor.h"
 #include "serialization.h"
 
-void init(State& state) {
+void init(State& state)
+{
   state.frame.window_dims = {1280, 720};
   InitWindow(state.frame.window_dims.x, state.frame.window_dims.y, "test");
   SetWindowState(FLAG_WINDOW_RESIZABLE);
@@ -44,19 +45,27 @@ void init(State& state) {
   );
 }
 
-void update_tick(State& state, f32 dt) {
-  if (action_state(state.tick_input, ACTION_TOGGLE_EDITOR_MODE).pressed()) {
-    if (state.mode == MODE_EDITOR) {
+void update_tick(State& state, f32 dt)
+{
+  if (action_state(state.tick_input, ACTION_TOGGLE_EDITOR_MODE).pressed())
+  {
+    if (state.mode == MODE_EDITOR)
+    {
       state.mode = MODE_GAME;
-    } else {
+    }
+    else
+    {
       state.mode = MODE_EDITOR;
     }
   }
 
-  switch (state.mode) {
-    case MODE_GAME: {
+  switch (state.mode)
+  {
+    case MODE_GAME:
+    {
       // TODO: i dont think this belongs in a system, but maybe?
-      if (action_state(state.tick_input, ACTION_ROTATE).pressed()) {
+      if (action_state(state.tick_input, ACTION_ROTATE).pressed())
+      {
         state.current_place_rotation = next_direction(state.current_place_rotation);
       }
 
@@ -110,23 +119,30 @@ void update_tick(State& state, f32 dt) {
         state.player_id,
         state.frame.window_dims
       );
-    } break;
-    case MODE_EDITOR: {
+    }
+    break;
+    case MODE_EDITOR:
+    {
       auto result =
         editor_update(state.editor, state.store, state.tick_input, state.frame.mouse_world_pos);
-      if (result.player_id) {
+      if (result.player_id)
+      {
         state.player_id = result.player_id;
       }
-      if (result.resource_message_receiver_id) {
+      if (result.resource_message_receiver_id)
+      {
         state.resource_message_receiver_id = result.resource_message_receiver_id;
       }
-    } break;
+    }
+    break;
   }
 
-  if (action_state(state.tick_input, ACTION_SERIALIZE).pressed()) {
+  if (action_state(state.tick_input, ACTION_SERIALIZE).pressed())
+  {
     save_state_to_file(state, SERIALIZATION_MAP_FILEPATH);
   }
-  if (action_state(state.tick_input, ACTION_DESERIALIZE).pressed()) {
+  if (action_state(state.tick_input, ACTION_DESERIALIZE).pressed())
+  {
     load_state_from_file(state, SERIALIZATION_MAP_FILEPATH);
   }
 
@@ -135,7 +151,8 @@ void update_tick(State& state, f32 dt) {
   clear(state.tick_input);
 }
 
-void update_frame(State& state) {
+void update_frame(State& state)
+{
   state.frame             = {};
   state.frame.window_dims = {f32(GetScreenWidth()), f32(GetScreenHeight())};
   state.frame.mouse_world_pos =
@@ -152,19 +169,24 @@ void update_frame(State& state) {
       .layout_direction = ui::LAYOUT_DIRECTION_STACK,
       .sizing           = {ui::sizing_fill(), ui::sizing_fill()},
     },
-  ) {
+  )
+  {
 
-    switch (state.mode) {
-      case MODE_GAME: {
+    switch (state.mode)
+    {
+      case MODE_GAME:
+      {
         auto player_inv_hovered_slot =
           gui::player_inventory(root_layout, state.assets, state.store, state.player_id);
-        if (player_inv_hovered_slot) {
+        if (player_inv_hovered_slot)
+        {
           state.frame.hovered_slot = player_inv_hovered_slot;
         }
 
         auto open_inventory_hovered_slot =
           gui::open_inventory(root_layout, state.assets, state.store, state.player_id);
-        if (open_inventory_hovered_slot) {
+        if (open_inventory_hovered_slot)
+        {
           state.frame.hovered_slot = open_inventory_hovered_slot;
         }
 
@@ -194,7 +216,8 @@ void update_frame(State& state) {
           state.player_id,
           state.resource_message_queue
         );
-        if (receiver_hovered_slot) {
+        if (receiver_hovered_slot)
+        {
           state.frame.hovered_slot = receiver_hovered_slot;
         }
 
@@ -205,11 +228,14 @@ void update_frame(State& state) {
           state.store,
           state.player_id
         );
-        if (assembler_hovered_slot) {
+        if (assembler_hovered_slot)
+        {
           state.frame.hovered_slot = assembler_hovered_slot;
         }
-      } break;
-      case MODE_EDITOR: {
+      }
+      break;
+      case MODE_EDITOR:
+      {
         auto result = editor_gui(
           state.editor,
           root_layout,
@@ -218,21 +244,25 @@ void update_frame(State& state) {
           state.assets,
           state.minutes
         );
-        if (result.save_requested) {
+        if (result.save_requested)
+        {
           save_state_to_file(state, DEFAULT_MAP_FILEPATH);
           std::println("saved state to '{}'", DEFAULT_MAP_FILEPATH);
         }
-      } break;
+      }
+      break;
     }
 
-    UI(root_layout, {.padding = {.top = 25, .left = 5}}) {
+    UI(root_layout, {.padding = {.top = 25, .left = 5}})
+    {
       ui::text(root_layout, get_time_string(state.minutes), 20, DARKGREEN);
     }
   }
   ui::layout_end(root_layout);
 }
 
-void render(State& state) {
+void render(State& state)
+{
   BeginDrawing();
   ClearBackground(WHITE);
 
@@ -241,17 +271,21 @@ void render(State& state) {
   // NOTE: grid
   {
     static constexpr Color GRID_COLOR = {180, 180, 180, 255};
-    for (i32 x = 0; x < state.frame.window_dims.x; x += GRID_DIMS.x) {
+    for (i32 x = 0; x < state.frame.window_dims.x; x += GRID_DIMS.x)
+    {
       DrawLine(x, 0, x, state.frame.window_dims.y, GRID_COLOR);
     }
-    for (i32 y = 0; y < state.frame.window_dims.y; y += GRID_DIMS.y) {
+    for (i32 y = 0; y < state.frame.window_dims.y; y += GRID_DIMS.y)
+    {
       DrawLine(0, y, state.frame.window_dims.x, y, GRID_COLOR);
     }
   }
 
   // NOTE: entities
-  switch (state.mode) {
-    case MODE_GAME: {
+  switch (state.mode)
+  {
+    case MODE_GAME:
+    {
       system_render(state.store, state.player_id, state.assets);
       // TODO: move to system_render()?
       // TODO: it should also be related to mouse somehow i think
@@ -260,16 +294,19 @@ void render(State& state) {
       {
         auto* player = get_data<Player>(state.store, state.player_id);
         ASSERT_NO_MSG(player);
-        if (player->hand) {
+        if (player->hand)
+        {
           auto rotates = rotatable(player->hand.type);
-          if (rotates && *rotates) {
+          if (rotates && *rotates)
+          {
             static constexpr Color ARROW_COLOR = {80, 60, 0, 255};
 
             vec2 main_start_pos =
               (grid_pos(state.frame.mouse_world_pos) * GRID_DIMS) + (GRID_DIMS / 2);
             vec2 main_end_pos = main_start_pos;
 
-            switch (state.current_place_rotation) {
+            switch (state.current_place_rotation)
+            {
               case DIR_UP:
                 main_start_pos.y -= GRID_DIMS.y / 3.0f;
                 main_end_pos.y += GRID_DIMS.y / 3.0f;
@@ -292,7 +329,8 @@ void render(State& state) {
             vec2 left_end_pos     = hands_start_pos;
             vec2 right_end_pos    = hands_start_pos;
 
-            switch (state.current_place_rotation) {
+            switch (state.current_place_rotation)
+            {
               case DIR_UP:
                 right_end_pos += vec2{-(GRID_DIMS.x / 4.0f), GRID_DIMS.y / 4.0f};
                 left_end_pos += vec2{GRID_DIMS.x / 4.0f, GRID_DIMS.y / 4.0f};
@@ -317,15 +355,19 @@ void render(State& state) {
           }
         }
       }
-    } break;
-    case MODE_EDITOR: {
+    }
+    break;
+    case MODE_EDITOR:
+    {
       editor_render(state.editor, state.store, state.assets);
-    } break;
+    }
+    break;
   }
 
   // NOTE: mouse
   {
-    if (!state.frame.hovered_slot) {
+    if (!state.frame.hovered_slot)
+    {
       auto mouse_grid_pos = grid_pos(state.frame.mouse_world_pos);
       Rectangle rect      = {
         .x      = f32(mouse_grid_pos.x * GRID_DIMS.x),
@@ -338,7 +380,8 @@ void render(State& state) {
   }
 
   // NOTE: debug
-  if (state.debug) {
+  if (state.debug)
+  {
     // NOTE: this should be a system, but because it is a debug thing i will let it slide
     auto* player_entity = get_entity(state.store, state.player_id);
     ASSERT_NO_MSG(player_entity);
@@ -362,6 +405,7 @@ void render(State& state) {
   EndDrawing();
 }
 
-void shutdown(State&) {
+void shutdown(State&)
+{
   CloseWindow();
 }

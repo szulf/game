@@ -25,21 +25,24 @@ float sd_rounded_box(vec2 p, vec2 b, float r)
   return sd_box(p, b - r) - r;
 }
 
+float coverage(float d)
+{
+  return clamp(0.5 - d, 0, 1);
+}
+
 void main()
 {
   vec2 p = (fragTexCoord - vec2(0.5, 0.5)) * dims;
   float rounded_box = sd_rounded_box(p, dims * 0.5, radius);
-  if (rounded_box > 0)
-  {
-    discard;
-  }
-  else if (rounded_box > -border_size)
-  {
-    finalColor = border_color;
-  }
-  else
-  {
-    vec4 texelColor = texture(texture0, fragTexCoord);
-    finalColor = texelColor * colDiffuse * fragColor;
-  }
+  vec4 texelColor = texture(texture0, fragTexCoord);
+  vec4 inner_color = texelColor * colDiffuse * fragColor;
+  vec4 inner_color_premultiplied = vec4(inner_color.rgb * inner_color.a, inner_color.a);
+  vec4 border_color_premultiplied = vec4(border_color.rgb * border_color.a, border_color.a);
+  vec4 shape_color = mix(
+      border_color_premultiplied,
+      inner_color_premultiplied,
+      coverage(rounded_box + border_size)
+    );
+  finalColor = vec4(shape_color.rgb, shape_color.a * coverage(rounded_box));
+  finalColor = vec4(finalColor.rgb / finalColor.a, finalColor.a);
 }

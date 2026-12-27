@@ -6,13 +6,11 @@
 #include "items.h"
 #include "ui.h"
 
-EditorUpdateResult
-editor_update(Editor& editor, EntityStore& store, const Input& input, const vec2& mouse_world_pos)
+EditorUpdateResult editor_update(Editor& editor, EntityStore& store, const Input& input, const vec2& mouse_world_pos)
 {
   EditorUpdateResult result{};
-  auto mouse_grid_pos = grid_pos(mouse_world_pos);
-  auto* entity_at_mouse_pos =
-    get_entity_at_pos(store, editor.current_world, mouse_grid_pos, CURSOR_DIMS);
+  auto mouse_grid_pos       = grid_pos(mouse_world_pos);
+  auto* entity_at_mouse_pos = get_entity_at_pos(store, editor.current_world, mouse_grid_pos, CURSOR_DIMS);
 
   if (input.lmb.down && entity_at_mouse_pos)
   {
@@ -95,8 +93,7 @@ static void rotation_data_edit_gui(ui::Layout& layout, Entity& entity)
   }
 }
 
-static void
-rotate_maintenace(Maintenance& maintenance, std::span<const Maintenance> possible_maintenances)
+static void rotate_maintenace(Maintenance& maintenance, std::span<const Maintenance> possible_maintenances)
 {
   if (std::holds_alternative<std::monostate>(maintenance))
   {
@@ -170,8 +167,7 @@ static u32 value_button_gui(ui::Layout& layout, const Input& input, std::string_
   return 0;
 }
 
-static void
-item_edit_gui(ui::Layout& layout, const Input& input, const AssetManager& assets, ItemSlot& slot)
+static void item_edit_gui(ui::Layout& layout, const Input& input, const AssetManager& assets, ItemSlot& slot)
 {
   UI(layout, {.layout_direction = ui::LAYOUT_DIRECTION_VERTICAL})
   {
@@ -187,9 +183,8 @@ item_edit_gui(ui::Layout& layout, const Input& input, const AssetManager& assets
       }
     )
     {
-      static constexpr u32 ROW_SIZE = 8;
-      static constexpr u32 ROW_COUNT =
-        ITEM_COUNT % ROW_SIZE == 0 ? ITEM_COUNT / ROW_SIZE : (ITEM_COUNT / ROW_SIZE) + 1;
+      static constexpr u32 ROW_SIZE  = 8;
+      static constexpr u32 ROW_COUNT = ITEM_COUNT % ROW_SIZE == 0 ? ITEM_COUNT / ROW_SIZE : (ITEM_COUNT / ROW_SIZE) + 1;
 
       for (u32 i = 0; i < ROW_COUNT; ++i)
       {
@@ -303,13 +298,8 @@ item_edit_gui(ui::Layout& layout, const Input& input, const AssetManager& assets
   }
 }
 
-static void mover_data_edit_gui(
-  Editor& editor,
-  ui::Layout& layout,
-  const Input& input,
-  const AssetManager& assets,
-  Entity& entity
-)
+static void
+mover_data_edit_gui(Editor& editor, ui::Layout& layout, const Input& input, const AssetManager& assets, Entity& entity)
 {
   auto props = get_moves_items_properties(entity);
   ASSERT(props, "entity is not a mover");
@@ -424,13 +414,8 @@ static void world_tunnel_destination_data_edit_gui(ui::Layout& layout, Entity& e
 }
 
 // TODO: move the ifs into the functions?
-static void entity_data_edit_gui(
-  Editor& editor,
-  ui::Layout& layout,
-  const AssetManager& assets,
-  const Input& input,
-  Entity& entity
-)
+static void
+entity_data_edit_gui(Editor& editor, ui::Layout& layout, const AssetManager& assets, const Input& input, Entity& entity)
 {
   if (rotatable(entity))
   {
@@ -541,11 +526,7 @@ EditorGUIResult editor_gui(
       UI(layout, {})
       {
         ui::text(layout, "current world: ", 20, WHITE);
-        UI(
-          layout,
-          {.padding = ui::padding_all(2), .bg_color = LIGHTGRAY},
-          {.clicked = &current_world_clicked}
-        )
+        UI(layout, {.padding = ui::padding_all(2), .bg_color = LIGHTGRAY}, {.clicked = &current_world_clicked})
         {
           ui::text(layout, world_to_string(editor.current_world), 20, BLACK);
         }

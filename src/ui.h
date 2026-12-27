@@ -85,6 +85,17 @@ struct ChildAlignment
 
 #define SCROLL_SENSITIVITY 50
 
+struct Border
+{
+  u16 size{};
+  Color color{};
+
+  explicit operator bool()
+  {
+    return size != 0;
+  }
+};
+
 struct ElementConfigNormal
 {
   LayoutDirection layout_direction{};
@@ -92,6 +103,7 @@ struct ElementConfigNormal
   Padding padding{};
   u16 child_gap{};
   ChildAlignment child_alignment{};
+  Border border{};
   Color bg_color{};
 
   // TODO: could pull these two into their own struct Texture or smth
@@ -163,16 +175,21 @@ struct QuadCommand
   f32 corner_radius{};
   Color tint{};
   std::optional<Rectangle> clip_rectangle{};
+  f32 border_size{};
+  vec4 border_color{};
 };
 
 struct TextureCommand
 {
   vec2 pos{};
   vec2 dims{};
+  f32 corner_radius{};
   const Texture2D* texture{};
   bool flip_vertically{};
   Color tint{};
   std::optional<Rectangle> clip_rectangle{};
+  f32 border_size{};
+  vec4 border_color{};
 };
 
 struct TextCommand
@@ -235,19 +252,8 @@ void element_begin(Layout& layout, Id id, const ElementConfigNormal& config);
 vec2 element_get_pos(Layout& layout, Id id);
 void element_end(Layout& layout);
 void text(Layout& layout, std::string_view text, f32 size, Color color = BLACK);
-void texture(
-  Layout& layout,
-  const Texture2D& texture,
-  bool flip_vertically = false,
-  Id id                = AUTO_ID
-);
-Layout layout_begin(
-  Id id,
-  System& system,
-  const Input& input,
-  const vec2& pos,
-  const vec2& max_dimensions
-);
+void texture(Layout& layout, const Texture2D& texture, bool flip_vertically = false, Id id = AUTO_ID);
+Layout layout_begin(Id id, System& system, const Input& input, const vec2& pos, const vec2& max_dimensions);
 void layout_end(Layout& layout);
 
 struct Scope
@@ -273,19 +279,26 @@ struct Scope
 #define UI_CAT_(a, b) a##b
 #define UI_CAT(a, b) UI_CAT_(a, b)
 
-#define UI(layout, ...)                                                                            \
-  if (                                                                                             \
-    ::ui::Scope UI_CAT(ui_s_, __COUNTER__){                                                        \
-      (layout),                                                                                    \
-      [&]() -> ::ui::ElementSpec                                                                   \
-      {                                                                                            \
-        return {__VA_ARGS__};                                                                      \
-      }                                                                                            \
-    };                                                                                             \
-    true                                                                                           \
+#define UI(layout, ...)                                                                                                \
+  if (                                                                                                                 \
+    ::ui::Scope UI_CAT(ui_s_, __COUNTER__){                                                                            \
+      (layout),                                                                                                        \
+      [&]() -> ::ui::ElementSpec                                                                                       \
+      {                                                                                                                \
+        return {__VA_ARGS__};                                                                                          \
+      }                                                                                                                \
+    };                                                                                                                 \
+    true                                                                                                               \
   )
 
 // NOTE: raylib renderer
-void render(System& system);
+struct SDFShaderUniformLocations
+{
+  i32 dims{};
+  i32 radius{};
+  i32 border_size{};
+  i32 border_color{};
+};
+void render(System& system, const Shader& shader, const SDFShaderUniformLocations& sdf_locs);
 
 }

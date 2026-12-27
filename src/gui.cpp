@@ -8,12 +8,8 @@ namespace gui
 {
 
 // TODO: i dont really like the display_count argument
-static bool item_slot_icon(
-  const AssetManager& assets,
-  ui::Layout& layout,
-  const ItemSlot& item_slot,
-  bool display_count = true
-)
+static bool
+item_slot_icon(const AssetManager& assets, ui::Layout& layout, const ItemSlot& item_slot, bool display_count = true)
 {
   bool hovered = false;
   if (item_slot || item_slot.locked)
@@ -56,8 +52,7 @@ static bool item_slot_icon(
           {
             ASSERT(item_slot_info.max_count == 1, "items with durability cannot stack");
             auto usage_percent =
-              (f32(item_slot_info.max_damage - item_slot.damage) / f32(item_slot_info.max_damage)) *
-              100.0f;
+              (f32(item_slot_info.max_damage - item_slot.damage) / f32(item_slot_info.max_damage)) * 100.0f;
             ui::text(layout, std::format("{:2.0f}", usage_percent), 15);
           }
           else
@@ -87,12 +82,7 @@ static bool item_slot_icon(
 }
 
 // TODO: render if the slot is input/output only
-bool item_slot(
-  const AssetManager& assets,
-  ui::Layout& layout,
-  const ItemSlot& item_slot,
-  bool display_count
-)
+bool item_slot(const AssetManager& assets, ui::Layout& layout, const ItemSlot& item_slot, bool display_count)
 {
   bool hovered = false;
 
@@ -112,15 +102,10 @@ bool item_slot(
   return hovered;
 }
 
-ItemSlotIdx inventory(
-  ui::Layout& layout,
-  const AssetManager& assets,
-  EntityId entity_id,
-  std::span<const ItemSlot> inv
-)
+ItemSlotIdx inventory(ui::Layout& layout, const AssetManager& assets, EntityId entity_id, std::span<const ItemSlot> inv)
 {
   static constexpr i32 ROW_SIZE = 4;
-  u32 row_count = inv.size() % 4 == 0 ? inv.size() / ROW_SIZE : (inv.size() / ROW_SIZE) + 1;
+  u32 row_count                 = inv.size() % 4 == 0 ? inv.size() / ROW_SIZE : (inv.size() / ROW_SIZE) + 1;
   ItemSlotIdx hovered_slot{};
 
   UI(layout, {.layout_direction = ui::LAYOUT_DIRECTION_VERTICAL, .child_gap = 2})
@@ -150,12 +135,7 @@ ItemSlotIdx inventory(
   return hovered_slot;
 }
 
-ItemSlotIdx player_inventory(
-  ui::Layout& layout,
-  const AssetManager& assets,
-  EntityStore& store,
-  EntityId player_id
-)
+ItemSlotIdx player_inventory(ui::Layout& layout, const AssetManager& assets, EntityStore& store, EntityId player_id)
 {
   auto* player = get_data<Player>(store, player_id);
   ASSERT_NO_MSG(player);
@@ -175,12 +155,7 @@ ItemSlotIdx player_inventory(
   return hovered_slot;
 }
 
-ItemSlotIdx open_inventory(
-  ui::Layout& layout,
-  const AssetManager& assets,
-  EntityStore& store,
-  EntityId player_id
-)
+ItemSlotIdx open_inventory(ui::Layout& layout, const AssetManager& assets, EntityStore& store, EntityId player_id)
 {
   auto* player = get_data<Player>(store, player_id);
   ASSERT_NO_MSG(player);
@@ -189,8 +164,7 @@ ItemSlotIdx open_inventory(
   // currently just have a different guis for
   // message receiver, assembler
   if (
-    !player->open_gui || is<ResourceMessageReceiver>(store, player->open_gui) ||
-    is<Assembler>(store, player->open_gui)
+    !player->open_gui || is<ResourceMessageReceiver>(store, player->open_gui) || is<Assembler>(store, player->open_gui)
   )
   {
     return {};
@@ -232,8 +206,7 @@ void player_hand(
     return;
   }
 
-  auto player_hand_layout =
-    ui::layout_begin("player hand", ui_system, input, input.mouse_pos, GRID_DIMS);
+  auto player_hand_layout = ui::layout_begin("player hand", ui_system, input, input.mouse_pos, GRID_DIMS);
   item_slot_icon(assets, player_hand_layout, player->hand);
   ui::layout_end(player_hand_layout);
 }
@@ -275,11 +248,7 @@ static void maintenance_ui(
          .child_alignment = {ui::CHILD_ALIGNMENT_CENTER, ui::CHILD_ALIGNMENT_CENTER}}
       )
       {
-        UI(
-          layout,
-          {.padding = ui::padding_all(4), .bg_color = LIGHTGRAY},
-          {.clicked = &fix_clicked}
-        )
+        UI(layout, {.padding = ui::padding_all(4), .bg_color = LIGHTGRAY}, {.clicked = &fix_clicked})
         {
           ui::text(layout, "FIX", 15, BLACK);
         }
@@ -329,11 +298,7 @@ static void maintenance_ui(
   }
 }
 
-static bool message_header_ui(
-  ui::Layout& layout,
-  std::string_view title,
-  std::string_view switch_page_text = ""
-)
+static bool message_header_ui(ui::Layout& layout, std::string_view title, std::string_view switch_page_text = "")
 {
   bool switch_page_clicked{};
 
@@ -366,8 +331,7 @@ static bool message_header_ui(
   return switch_page_clicked;
 }
 
-static bool
-message_ui(ui::Layout& layout, AssetManager& assets, const ResourceMessage& msg, u32 idx)
+static bool message_ui(ui::Layout& layout, AssetManager& assets, const ResourceMessage& msg, u32 idx)
 {
   static constexpr f32 FONT_SIZE = 15;
   bool cancel_clicked{};
@@ -613,9 +577,7 @@ void message_sender(
                     UI(
                       layout,
                       {
-                        .sizing =
-                          {ui::sizing_fixed(GRID_DIMS.x * 0.5f),
-                           ui::sizing_fixed(GRID_DIMS.y * 0.5f)},
+                        .sizing          = {ui::sizing_fixed(GRID_DIMS.x * 0.5f), ui::sizing_fixed(GRID_DIMS.y * 0.5f)},
                         .child_alignment = {ui::CHILD_ALIGNMENT_CENTER, ui::CHILD_ALIGNMENT_CENTER},
                         .bg_color        = LIGHTGRAY,
                       },
@@ -630,9 +592,7 @@ void message_sender(
                     UI(
                       layout,
                       {
-                        .sizing =
-                          {ui::sizing_fixed(GRID_DIMS.x * 0.5f),
-                           ui::sizing_fixed(GRID_DIMS.y * 0.5f)},
+                        .sizing          = {ui::sizing_fixed(GRID_DIMS.x * 0.5f), ui::sizing_fixed(GRID_DIMS.y * 0.5f)},
                         .child_alignment = {ui::CHILD_ALIGNMENT_CENTER, ui::CHILD_ALIGNMENT_CENTER},
                         .bg_color        = LIGHTGRAY,
                       },
@@ -663,11 +623,7 @@ void message_sender(
                 }
               )
               {
-                UI(
-                  layout,
-                  {.padding = ui::padding_all(2), .bg_color = LIGHTGRAY},
-                  {.clicked = &create_clicked}
-                )
+                UI(layout, {.padding = ui::padding_all(2), .bg_color = LIGHTGRAY}, {.clicked = &create_clicked})
                 {
                   ui::text(layout, "CREATE", 20, BLACK);
                 }
@@ -807,11 +763,7 @@ ItemSlotIdx message_receiver(
 static bool recipe_button_ui(ui::Layout& layout, std::string_view recipe_name, bool selected)
 {
   bool clicked{};
-  UI(
-    layout,
-    {.padding = ui::padding_all(4), .bg_color = selected ? GRAY : LIGHTGRAY},
-    {.clicked = &clicked}
-  )
+  UI(layout, {.padding = ui::padding_all(4), .bg_color = selected ? GRAY : LIGHTGRAY}, {.clicked = &clicked})
   {
     ui::text(layout, recipe_name, 15, BLACK);
   }
@@ -891,8 +843,7 @@ ItemSlotIdx assembler(
                   break;
                 }
                 const auto& recipe = Assembler::RECIPES[idx];
-                bool clicked =
-                  recipe_button_ui(layout, recipe.name, assembler->selected_recipe_idx == idx);
+                bool clicked       = recipe_button_ui(layout, recipe.name, assembler->selected_recipe_idx == idx);
                 if (clicked && assembler->selected_recipe_idx != idx)
                 {
                   assembler->selected_recipe_idx = idx;
@@ -971,12 +922,7 @@ ItemSlotIdx assembler(
           }
         }
 
-        ui::text(
-          layout,
-          std::format("{:.1f}/{}", assembler->t, selected_recipe.recipe_time),
-          20,
-          WHITE
-        );
+        ui::text(layout, std::format("{:.1f}/{}", assembler->t, selected_recipe.recipe_time), 20, WHITE);
       }
     }
   }

@@ -63,6 +63,9 @@ struct State
   bool debug{};
 
   Editor editor{};
+
+  Shader sdf_shader{};
+  ui::SDFShaderUniformLocations sdf_locs{};
 };
 
 void init(State& state);

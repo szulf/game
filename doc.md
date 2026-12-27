@@ -8,8 +8,8 @@
   - [x] cmake
   - [x] proper file split
 - [x] resizable window
-   - [x] proper positions for ui
-   - [x] game camera
+  - [x] proper positions for ui
+  - [x] game camera
 - [x] containers that can output only from a single side
 - [x] bigger machines
 - [x] conveyors
@@ -56,12 +56,13 @@
   - [x] stack elements layout direction
     - elements on top of each other
   - [x] better element api
-  - [ ] borders
+  - [x] borders
   - [ ] justify-content: space-between from css
   - [ ] floating elements (?)
   - [ ] components (?)
     - button, slider, movable window
   - [ ] animations
+  - [ ] remove *_from_axis and switch to unions with arrays (?)
 
 ### after refined demo:
 

@@ -22,11 +22,17 @@ void init(State& state)
   SetWindowState(FLAG_WINDOW_RESIZABLE);
   SetTargetFPS(165);
   SetExitKey(KEY_NULL);
+  SetShapesTexture({}, {});
 
   load_textures(state.assets);
 
-  state.maintenance_minigame_texture =
-    LoadRenderTexture(MAINTENANCE_MINIGAME_DIMS.x, MAINTENANCE_MINIGAME_DIMS.y);
+  state.sdf_shader            = LoadShader(nullptr, "src/shader.frag");
+  state.sdf_locs.dims         = GetShaderLocation(state.sdf_shader, "dims");
+  state.sdf_locs.radius       = GetShaderLocation(state.sdf_shader, "radius");
+  state.sdf_locs.border_size  = GetShaderLocation(state.sdf_shader, "border_size");
+  state.sdf_locs.border_color = GetShaderLocation(state.sdf_shader, "border_color");
+
+  state.maintenance_minigame_texture = LoadRenderTexture(MAINTENANCE_MINIGAME_DIMS.x, MAINTENANCE_MINIGAME_DIMS.y);
 
   load_state_from_file(state, DEFAULT_MAP_FILEPATH);
   std::println("loaded world file from '{}'", DEFAULT_MAP_FILEPATH);
@@ -36,13 +42,7 @@ void init(State& state)
   state.camera.zoom = 1.0f;
   // TODO: dont like calling a system in init, but should be fine,
   // and will probably change if i ever introduce a start menu or something
-  system_update_camera(
-    state.camera,
-    state.tick_input,
-    state.store,
-    state.player_id,
-    state.frame.window_dims
-  );
+  system_update_camera(state.camera, state.tick_input, state.store, state.player_id, state.frame.window_dims);
 }
 
 void update_tick(State& state, f32 dt)
@@ -73,18 +73,8 @@ void update_tick(State& state, f32 dt)
       system_move_player(state.store, state.player_id, state.tick_input, dt);
       system_open_gui(state.store, state.player_id, state.tick_input, state.frame.mouse_world_pos);
       system_close_gui(state.store, state.player_id, state.tick_input);
-      system_hand_slot_interactions(
-        state.store,
-        state.player_id,
-        state.frame.hovered_slot,
-        state.tick_input
-      );
-      system_drop_items(
-        state.store,
-        state.player_id,
-        state.tick_input,
-        state.frame.mouse_world_pos
-      );
+      system_hand_slot_interactions(state.store, state.player_id, state.frame.hovered_slot, state.tick_input);
+      system_drop_items(state.store, state.player_id, state.tick_input, state.frame.mouse_world_pos);
       system_place_entity(
         state.store,
         state.player_id,
@@ -92,13 +82,7 @@ void update_tick(State& state, f32 dt)
         state.frame.mouse_world_pos,
         state.current_place_rotation
       );
-      system_destroy_entity(
-        state.store,
-        state.player_id,
-        state.tick_input,
-        state.frame.mouse_world_pos,
-        dt
-      );
+      system_destroy_entity(state.store, state.player_id, state.tick_input, state.frame.mouse_world_pos, dt);
       system_pickup_item(state.store, state.player_id);
       system_output_items(state.store, dt);
       system_move_items(state.store, dt);
@@ -112,19 +96,12 @@ void update_tick(State& state, f32 dt)
       system_progress_recipes(state.store, dt);
       system_apply_maintenance(state.store);
       system_update_maintenance_minigames(state.store, state.tick_input, dt);
-      system_update_camera(
-        state.camera,
-        state.tick_input,
-        state.store,
-        state.player_id,
-        state.frame.window_dims
-      );
+      system_update_camera(state.camera, state.tick_input, state.store, state.player_id, state.frame.window_dims);
     }
     break;
     case MODE_EDITOR:
     {
-      auto result =
-        editor_update(state.editor, state.store, state.tick_input, state.frame.mouse_world_pos);
+      auto result = editor_update(state.editor, state.store, state.tick_input, state.frame.mouse_world_pos);
       if (result.player_id)
       {
         state.player_id = result.player_id;
@@ -161,8 +138,7 @@ void update_frame(State& state)
   accumulate_input(state.tick_input, state.frame_input);
   ui::system_update(state.ui_system);
 
-  auto root_layout =
-    ui::layout_begin("root", state.ui_system, state.frame_input, {}, state.frame.window_dims);
+  auto root_layout = ui::layout_begin("root", state.ui_system, state.frame_input, {}, state.frame.window_dims);
   UI(
     root_layout,
     {
@@ -176,27 +152,19 @@ void update_frame(State& state)
     {
       case MODE_GAME:
       {
-        auto player_inv_hovered_slot =
-          gui::player_inventory(root_layout, state.assets, state.store, state.player_id);
+        auto player_inv_hovered_slot = gui::player_inventory(root_layout, state.assets, state.store, state.player_id);
         if (player_inv_hovered_slot)
         {
           state.frame.hovered_slot = player_inv_hovered_slot;
         }
 
-        auto open_inventory_hovered_slot =
-          gui::open_inventory(root_layout, state.assets, state.store, state.player_id);
+        auto open_inventory_hovered_slot = gui::open_inventory(root_layout, state.assets, state.store, state.player_id);
         if (open_inventory_hovered_slot)
         {
           state.frame.hovered_slot = open_inventory_hovered_slot;
         }
 
-        gui::player_hand(
-          state.ui_system,
-          state.assets,
-          state.frame_input,
-          state.store,
-          state.player_id
-        );
+        gui::player_hand(state.ui_system, state.assets, state.frame_input, state.store, state.player_id);
 
         gui::message_sender(
           root_layout,
@@ -221,13 +189,8 @@ void update_frame(State& state)
           state.frame.hovered_slot = receiver_hovered_slot;
         }
 
-        auto assembler_hovered_slot = gui::assembler(
-          root_layout,
-          state.maintenance_minigame_texture,
-          state.assets,
-          state.store,
-          state.player_id
-        );
+        auto assembler_hovered_slot =
+          gui::assembler(root_layout, state.maintenance_minigame_texture, state.assets, state.store, state.player_id);
         if (assembler_hovered_slot)
         {
           state.frame.hovered_slot = assembler_hovered_slot;
@@ -236,14 +199,8 @@ void update_frame(State& state)
       break;
       case MODE_EDITOR:
       {
-        auto result = editor_gui(
-          state.editor,
-          root_layout,
-          state.frame_input,
-          state.store,
-          state.assets,
-          state.minutes
-        );
+        auto result =
+          editor_gui(state.editor, root_layout, state.frame_input, state.store, state.assets, state.minutes);
         if (result.save_requested)
         {
           save_state_to_file(state, DEFAULT_MAP_FILEPATH);
@@ -301,9 +258,8 @@ void render(State& state)
           {
             static constexpr Color ARROW_COLOR = {80, 60, 0, 255};
 
-            vec2 main_start_pos =
-              (grid_pos(state.frame.mouse_world_pos) * GRID_DIMS) + (GRID_DIMS / 2);
-            vec2 main_end_pos = main_start_pos;
+            vec2 main_start_pos = (grid_pos(state.frame.mouse_world_pos) * GRID_DIMS) + (GRID_DIMS / 2);
+            vec2 main_end_pos   = main_start_pos;
 
             switch (state.current_place_rotation)
             {
@@ -399,7 +355,7 @@ void render(State& state)
   EndMode2D();
 
   // NOTE: ui
-  ui::render(state.ui_system);
+  ui::render(state.ui_system, state.sdf_shader, state.sdf_locs);
   DrawFPS(5, 5);
 
   EndDrawing();

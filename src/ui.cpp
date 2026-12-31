@@ -487,78 +487,36 @@ static void generate_render_cmds(Layout& layout, ElementIdx idx = 0)
       overloaded{
         [&](ElementConfigNormal& config)
         {
-// TODO: fix border implementation, this rendering was horrible
-#if 0
-          if (config.border)
-          {
-            // TODO: not really correct
-            // should render only where the border is,
-            // not on the entire quad
-            // either i can make a render command type that would be hollow
-            // or emit more than one quad command
-            layout.system->cmds.push_back(
-              QuadCommand{
-                .pos            = child.pos,
-                .dims           = child.dimensions,
-                .corner_radius  = config.corner_radius,
-                .tint           = config.border.color,
-                .clip_rectangle = {child.clip_rectangle}
-              }
-            );
-
-            child.dimensions.x -= 2 * config.border.size;
-            child.dimensions.y -= 2 * config.border.size;
-            child.pos.x += config.border.size;
-            child.pos.y += config.border.size;
-          }
-#endif
           // TODO: this is not really render cmd generation, not sure if it belongs here
           layout.system->last_frame_data[layout.id].id_map.insert_or_assign(child.id, child_idx);
-          if (config.texture)
-          {
-            // TODO: this is not really the ideal solution,
-            // what if someone really wants to render a fully transparent texture?
-            // (good enough for now tho)
-            auto bg = config.bg_color != Color{} ? config.bg_color : WHITE;
 
-            layout.system->cmds.push_back(
-              TextureCommand{
-                .pos             = child.pos,
-                .dims            = child.dimensions,
-                .corner_radius   = config.corner_radius,
-                .texture         = config.texture,
-                .flip_vertically = config.flip_texture_vertically,
-                .tint            = bg,
-                .clip_rectangle  = {child.clip_rectangle},
-                .border_size     = f32(config.border.size),
-                .border_color    = {
-                  f32(config.border.color.r) / 255.0f,
-                  f32(config.border.color.g) / 255.0f,
-                  f32(config.border.color.b) / 255.0f,
-                  f32(config.border.color.a) / 255.0f,
-                }
-              }
-            );
-          }
-          else
+          auto bg = config.bg_color;
+          // TODO: this is not really the ideal solution,
+          // what if someone really wants to render a fully transparent texture?
+          // (good enough for now tho)
+          if (config.texture && config.bg_color == Color{})
           {
-            layout.system->cmds.push_back(
-              QuadCommand{
-                .pos            = child.pos,
-                .dims           = child.dimensions,
-                .corner_radius  = config.corner_radius,
-                .tint           = config.bg_color,
-                .clip_rectangle = {child.clip_rectangle},
-                .border_size    = f32(config.border.size),
-                .border_color   = {
+            bg = WHITE;
+          }
+          layout.system->cmds.push_back(
+            QuadCommand{
+              .pos            = child.pos,
+              .dims           = child.dimensions,
+              .corner_radius  = config.corner_radius,
+              .tint           = bg,
+              .clip_rectangle = {child.clip_rectangle},
+              .border_size    = f32(config.border.size),
+              .border_color =
+                {
                   f32(config.border.color.r) / 255.0f,
                   f32(config.border.color.g) / 255.0f,
                   f32(config.border.color.b) / 255.0f,
                   f32(config.border.color.a) / 255.0f,
-                }
-              }
-            );
-          }
+                },
+              .flip_vertically = config.flip_texture_vertically,
+              .texture         = config.texture,
+            }
+          );
         },
 
         [&](ElementConfigText& config)
@@ -732,60 +690,39 @@ void render(System& system, const Shader& shader, const SDFShaderUniformLocation
   {
     std::visit(
       overloaded{
-        [&](const QuadCommand& quad)
+        [&](const QuadCommand& cmd)
         {
-          auto rect = rect_from_vec2x2(quad.pos, quad.dims);
+          auto dest_rect = rect_from_vec2x2(cmd.pos, cmd.dims);
 
           BeginShaderMode(shader);
-          SetShaderValue(shader, sdf_locs.dims, &quad.dims, SHADER_UNIFORM_VEC2);
-          SetShaderValue(shader, sdf_locs.radius, &quad.corner_radius, SHADER_UNIFORM_FLOAT);
-          SetShaderValue(shader, sdf_locs.border_size, &quad.border_size, SHADER_UNIFORM_FLOAT);
-          SetShaderValue(shader, sdf_locs.border_color, &quad.border_color, SHADER_UNIFORM_VEC4);
+          SetShaderValue(shader, sdf_locs.dims, &cmd.dims, SHADER_UNIFORM_VEC2);
+          SetShaderValue(shader, sdf_locs.radius, &cmd.corner_radius, SHADER_UNIFORM_FLOAT);
+          SetShaderValue(shader, sdf_locs.border_size, &cmd.border_size, SHADER_UNIFORM_FLOAT);
+          SetShaderValue(shader, sdf_locs.border_color, &cmd.border_color, SHADER_UNIFORM_VEC4);
           {
-            if (quad.clip_rectangle)
+            if (cmd.clip_rectangle)
             {
               BeginScissorMode(
-                i32(quad.clip_rectangle->x),
-                i32(quad.clip_rectangle->y),
-                i32(quad.clip_rectangle->width),
-                i32(quad.clip_rectangle->height)
+                i32(cmd.clip_rectangle->x),
+                i32(cmd.clip_rectangle->y),
+                i32(cmd.clip_rectangle->width),
+                i32(cmd.clip_rectangle->height)
               );
             }
-            DrawRectangleRec(rect, quad.tint);
-            // DrawRectangleRounded(rect, quad.corner_radius, 0, quad.tint);
-            if (quad.clip_rectangle)
+            if (cmd.texture)
             {
-              EndScissorMode();
+              auto source_rect = rect_from_vec2x2({}, dims_from_texture(*cmd.texture));
+              if (cmd.flip_vertically)
+              {
+                source_rect.height *= -1;
+              }
+              DrawTexturePro(*cmd.texture, source_rect, dest_rect, {}, 0, cmd.tint);
             }
-          }
-          EndShaderMode();
-        },
-        [&](const TextureCommand& texture)
-        {
-          auto source_rect = rect_from_vec2x2({}, dims_from_texture(*texture.texture));
-          if (texture.flip_vertically)
-          {
-            source_rect.height *= -1;
-          }
-          auto dest_rect = rect_from_vec2x2(texture.pos, texture.dims);
-
-          BeginShaderMode(shader);
-          SetShaderValue(shader, sdf_locs.dims, &texture.dims, SHADER_UNIFORM_VEC2);
-          SetShaderValue(shader, sdf_locs.radius, &texture.corner_radius, SHADER_UNIFORM_FLOAT);
-          SetShaderValue(shader, sdf_locs.border_size, &texture.border_size, SHADER_UNIFORM_FLOAT);
-          SetShaderValue(shader, sdf_locs.border_color, &texture.border_color, SHADER_UNIFORM_VEC4);
-          {
-            if (texture.clip_rectangle)
+            else
             {
-              BeginScissorMode(
-                i32(texture.clip_rectangle->x),
-                i32(texture.clip_rectangle->y),
-                i32(texture.clip_rectangle->width),
-                i32(texture.clip_rectangle->height)
-              );
+              DrawRectangleRec(dest_rect, cmd.tint);
             }
-            DrawTexturePro(*texture.texture, source_rect, dest_rect, {}, 0, texture.tint);
-            if (texture.clip_rectangle)
+            if (cmd.clip_rectangle)
             {
               EndScissorMode();
             }

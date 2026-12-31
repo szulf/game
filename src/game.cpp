@@ -361,7 +361,8 @@ void render(State& state)
   EndDrawing();
 }
 
-void shutdown(State&)
+void shutdown(State& state)
 {
+  UnloadShader(state.sdf_shader);
   CloseWindow();
 }

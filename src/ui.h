@@ -177,19 +177,8 @@ struct QuadCommand
   std::optional<Rectangle> clip_rectangle{};
   f32 border_size{};
   vec4 border_color{};
-};
-
-struct TextureCommand
-{
-  vec2 pos{};
-  vec2 dims{};
-  f32 corner_radius{};
-  const Texture2D* texture{};
   bool flip_vertically{};
-  Color tint{};
-  std::optional<Rectangle> clip_rectangle{};
-  f32 border_size{};
-  vec4 border_color{};
+  const Texture2D* texture{};
 };
 
 struct TextCommand
@@ -200,7 +189,7 @@ struct TextCommand
   Color tint{};
 };
 
-using Command = std::variant<QuadCommand, TextureCommand, TextCommand>;
+using Command = std::variant<QuadCommand, TextCommand>;
 
 struct System
 {
